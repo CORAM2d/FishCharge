@@ -322,7 +322,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.button?.image = statusIcon(IconState(
             percent: b.percent, lowPower: model.lowPower, pluggedIn: b.pluggedIn || adapterHold,
             showPercent: model.showPercent, classic: model.classicIcon,
-            onHold: adapterHold || !b.charging, lowBattery: model.systemLowBattery
+            limitReached: model.limitReached, lowBattery: model.systemLowBattery
         ), description: s.charge(b.percent))
         guard Demo.current == nil else { return }
         notifier.check(b, config: model.config, notifyLimit: model.notifyLimit,

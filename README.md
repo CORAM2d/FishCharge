@@ -38,9 +38,9 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic, off | on battery |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic, off | charger connected |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Classic battery with a plug"> | classic, off | charger connected, charging stopped |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Classic battery with a green bolt"> | classic, off | charger connected, limit reached |
 
-The classic icon has no fish and follows macOS: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. Turn it on in settings.
+The classic icon has no fish and follows macOS: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. Unlike macOS, the bolt turns green when the battery reaches the limit. Turn it on in settings.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-en.png" alt="FishCharge menu with sample battery data">

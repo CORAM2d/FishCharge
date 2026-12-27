@@ -1,5 +1,9 @@
 # What’s new
 
+## 1.18.3
+- Classic icon: a bolt instead of the plug. It is shown while the charger is connected and turns green when the battery reaches your limit, or 100% if the limit is off.
+- Not yet confirmed on a real MacBook: the green bolt.
+
 ## 1.18.2
 - New “Energy Use” section in settings: FishCharge records how much energy the whole Mac uses. Choose one day or several days in the calendar; today is the default.
 - The total for the chosen period can be shown in the menu, under the charging status.

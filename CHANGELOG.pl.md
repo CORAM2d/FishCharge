@@ -1,5 +1,9 @@
 # Co nowego
 
+## 1.18.3
+- Klasyczna ikona: błyskawica zamiast wtyczki. Widać ją, gdy ładowarka jest podłączona, a gdy bateria osiągnie limit (lub 100%, jeśli limit jest wyłączony), zmienia kolor na zielony.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: zielona błyskawica.
+
 ## 1.18.2
 - Nowa sekcja „Zużycie energii” w ustawieniach: FishCharge zapisuje, ile energii zużywa cały Mac. W kalendarzu można wybrać jeden dzień lub kilka dni, domyślnie dzisiaj.
 - Sumę za wybrany okres można pokazać w menu, pod stanem ładowania.

@@ -38,9 +38,9 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | włączone | ładowarka podłączona |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna, wyłączone | z baterii |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna, wyłączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z wtyczką"> | klasyczna, wyłączone | ładowarka podłączona, ładowanie zatrzymane |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z zieloną błyskawicą"> | klasyczna, wyłączone | ładowarka podłączona, limit osiągnięty |
 
-Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Włącza się ją w ustawieniach.
+Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Inaczej niż w macOS błyskawica zmienia kolor na zielony, gdy bateria osiągnie limit. Ikonę włącza się w ustawieniach.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-pl.png" alt="Menu FishCharge z przykładowymi danymi baterii">

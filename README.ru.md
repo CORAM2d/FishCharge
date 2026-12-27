@@ -38,9 +38,9 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | классический, выключено | от батареи |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | классический, выключено | подключена зарядка |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Классическая батарея с вилкой"> | классический, выключено | зарядка подключена, но остановлена |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Классическая батарея с зелёной молнией"> | классический, выключено | зарядка подключена, лимит достигнут |
 
-Классический значок без рыбки окрашивается как в macOS: обычно белый или чёрный, жёлтый при энергосбережении, красный, когда macOS сообщает о низком заряде. Он включается в настройках.
+Классический значок без рыбки окрашивается как в macOS: обычно белый или чёрный, жёлтый при энергосбережении, красный, когда macOS сообщает о низком заряде. В отличие от macOS, молния становится зелёной, когда заряд достигает лимита. Он включается в настройках.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-ru.png" alt="Меню FishCharge, данные батареи условные">

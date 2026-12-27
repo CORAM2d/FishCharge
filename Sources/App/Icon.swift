@@ -4,8 +4,8 @@ import AppKit
 //   с рыбкой: корпус жёлтый при энергосбережении, иначе зелёный; слева вертикальная рыбка
 //   (красная при подключённой зарядке, чёрная от батареи), правее заряд цифрами;
 //   классический: как у Apple. Обычно белый или чёрный, это решает macOS; жёлтый при энергосбережении,
-//   красный при низком заряде. Справа от цифр молния, пока Mac заряжается, или вилка, если кабель
-//   подключён, а зарядка остановлена.
+//   красный при низком заряде. Справа от цифр молния, если подключён кабель. В отличие от Apple,
+//   она зеленеет, когда заряд дошёл до лимита (просьба автора проекта).
 // Все размеры измерены по снимкам штатной батареи macOS (2x): корпус 46×24 пикселя,
 // контакт 3×8 через 2 пикселя, цифры на 5 пикселей выше низа корпуса.
 private let iconSize = NSSize(width: 26, height: 12)
@@ -18,8 +18,11 @@ struct IconState {
     var pluggedIn = false
     var showPercent = true
     var classic = false
-    var onHold = false          // кабель подключён, но зарядка не идёт
+    var limitReached = false    // заряд дошёл до лимита, зарядка остановлена
     var lowBattery = false      // macOS предупреждает о низком заряде
+
+    /// Цветной классический значок рисуется целиком, а одноцветный красит macOS.
+    fileprivate var isColored: Bool { lowPower || lowBattery || (limitReached && pluggedIn) }
 }
 
 func statusIcon(_ state: IconState, description: String) -> NSImage {
@@ -29,7 +32,7 @@ func statusIcon(_ state: IconState, description: String) -> NSImage {
         return true
     }
     // Белый или чёрный цвет подставит macOS. Цветной значок она не меняет, поэтому рисуем его сами.
-    image.isTemplate = state.classic && !state.lowPower && !state.lowBattery
+    image.isTemplate = state.classic && !state.isColored
     image.cacheMode = .never
     image.accessibilityDescription = description
     return image
@@ -85,33 +88,50 @@ private func drawFishShape(x: CGFloat, red: Bool) {
 private func drawClassic(_ state: IconState, _ context: CGContext) {
     let boltWidth: CGFloat = 4.9, gap: CGFloat = 1.8, margin: CGFloat = 2
     let bolt = state.pluggedIn
+    let darkBar = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    // Одноцветные значки macOS рисует белым или чёрным с непрозрачностью 0,9 (измерено по снимкам).
+    // Цветной повторяет эту яркость, чтобы корпус не менялся вместе с молнией.
+    func base(_ alpha: CGFloat) -> NSColor {
+        state.isColored ? NSColor(white: darkBar ? 1 : 0, alpha: alpha * 0.9) : NSColor(white: 0, alpha: alpha)
+    }
     // Отдельный слой: цифры и молния вырезаются только из батареи, а не из строки меню.
     context.beginTransparencyLayer(auxiliaryInfo: nil)
     // Жёлтый важнее красного, как у macOS.
-    let base = state.lowPower || state.lowBattery ? NSColor.labelColor : NSColor.black
-    let main = state.lowPower ? NSColor.systemYellow : state.lowBattery ? NSColor.systemRed : base
-    drawBody(state.percent, main: main, track: base.withAlphaComponent(0.48), tip: base.withAlphaComponent(0.57))
+    let main = state.lowPower ? NSColor.systemYellow : state.lowBattery ? NSColor.systemRed : base(1)
+    drawBody(state.percent, main: main, track: base(0.48), tip: base(0.57))
 
     let digits = Digits(state, maxWidth: body.width - 2 * margin - (bolt ? boltWidth + gap : 0))
     let width = digits.width + (bolt ? boltWidth : 0) + (bolt && !digits.isEmpty ? gap : 0)
     let left = body.midX - width / 2 + (bolt ? 0.5 : 0)     // с молнией у Apple всё на пиксель правее
     // На жёлтом цифры чёрные, иначе на светлой строке меню их не видно. В остальных случаях они вырезаны.
-    let operation: NSCompositingOperation = state.lowPower ? .sourceOver : .destinationOut
     context.setBlendMode(state.lowPower ? .normal : .destinationOut)
     context.setFillColor(CGColor(gray: 0, alpha: 0.9))
     digits.draw(x: left, context)
-    let x = left + width - boltWidth
-    if bolt, state.onHold, let plug = NSImage(systemSymbolName: "powerplug.portrait.fill", accessibilityDescription: nil)
-        ?? NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil) {
-        let k = min((boltWidth + 0.6) / plug.size.width, 8 / plug.size.height)
-        let size = NSSize(width: plug.size.width * k, height: plug.size.height * k)
-        plug.draw(in: NSRect(x: x + (boltWidth - size.width) / 2, y: body.midY - size.height / 2, width: size.width, height: size.height),
-                  from: .zero, operation: operation, fraction: 0.9)
-    } else if bolt {
+    if bolt {
+        let x = left + width - boltWidth
         let points: [(CGFloat, CGFloat)] = [(3.55, 7.6), (3.9, 7.35), (2.9, 4.4), (4.55, 4.4), (4.9, 4.0),
                                             (1.5, 0), (1.1, 0.2), (2.05, 3.05), (0.4, 3.05), (0, 3.45)]
-        context.addLines(between: points.map { CGPoint(x: x + $0.0, y: 2.3 + $0.1) })
-        context.closePath()
+        let shape = CGMutablePath()
+        shape.addLines(between: points.map { CGPoint(x: x + $0.0, y: 2.3 + $0.1) })
+        shape.closeSubpath()
+        if state.limitReached {
+            // Под зелёной молнией тёмная кромка в полпункта, иначе цвет теряется на белом, жёлтом и сером.
+            // На жёлтом она чёрная, как цифры, на тёмной строке меню вырезана, как цифры, на светлой цвета корпуса.
+            if !state.lowPower && !darkBar {
+                context.setBlendMode(.copy)
+                context.setFillColor(base(1).cgColor)
+                context.setStrokeColor(base(1).cgColor)
+            } else {
+                context.setStrokeColor(CGColor(gray: 0, alpha: 0.9))
+            }
+            context.setLineWidth(1)
+            context.setLineJoin(.round)
+            context.addPath(shape)
+            context.drawPath(using: .fillStroke)
+            context.setBlendMode(.normal)
+            context.setFillColor(CGColor(srgbRed: 0.19, green: 0.82, blue: 0.35, alpha: 1))
+        }
+        context.addPath(shape)
         context.fillPath()
     }
     context.endTransparencyLayer()

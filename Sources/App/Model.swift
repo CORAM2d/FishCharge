@@ -128,6 +128,15 @@ final class Model: ObservableObject {
             .flatMap { try? JSONDecoder().decode(HelperStatus.self, from: $0) }
     }
 
+    /// Кабель подключён, а заряд дошёл до лимита (без лимита до 100%). Служба держит зарядку остановленной,
+    /// пока заряд не опустится ниже порога, поэтому небольшая просадка ничего не меняет.
+    var limitReached: Bool {
+        guard let battery else { return false }
+        if serviceAlive, helper?.holding == true { return true }
+        let target = config.enabled ? config.limit : 100
+        return battery.pluggedIn && !battery.charging && battery.percent >= target
+    }
+
     var serviceAlive: Bool {
         guard let h = helper else { return false }
         return Date().timeIntervalSince1970 - h.updated < 60
