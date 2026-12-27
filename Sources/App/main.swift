@@ -343,8 +343,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if window == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
             w.title = "FishCharge"
-            w.styleMask = [.titled, .closable]
+            w.styleMask = [.titled, .closable, .resizable]
             w.isReleasedWhenClosed = false
+            // Все разделы видны сразу, если хватает экрана.
+            let screen = NSScreen.main?.visibleFrame.height ?? 800
+            w.setContentSize(NSSize(width: 440, height: min(900, screen - 60)))
             w.center()
             window = w
         }
