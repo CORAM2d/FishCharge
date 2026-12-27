@@ -1,5 +1,11 @@
 # What’s new
 
+## 1.18.2
+- New “Energy Use” section in settings: FishCharge records how much energy the whole Mac uses. Choose one day or several days in the calendar; today is the default.
+- The total for the chosen period can be shown in the menu, under the charging status.
+- Counted while FishCharge is running, on battery and on the charger. Sleep on battery is estimated from the charge used. Sleep on the charger, adapter losses and battery charging are not included.
+- Not yet confirmed on a real MacBook: the power sensor readings and the sleep estimate.
+
 ## 1.18.1
 - Notifications in Telegram through your own bot, set up in settings. The bot token is kept in the macOS Keychain.
 - The classic icon now follows the macOS colors: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. While the charger is connected but charging is stopped, it shows a plug instead of the bolt.

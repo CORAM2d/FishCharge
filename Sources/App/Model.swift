@@ -52,6 +52,7 @@ final class Model: ObservableObject {
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
     let telegram: TelegramLink
+    let energy = EnergyMeter()
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?

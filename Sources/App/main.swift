@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    let energyItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let limitMenu = NSMenu()
     // Названия пунктов задаёт applyLanguage().
     let limitItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -33,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         menu.addItem(infoItem)
         menu.addItem(stateItem)
+        menu.addItem(energyItem)
         setupItem.target = self
         menu.addItem(setupItem)
         menu.addItem(.separator())
@@ -73,6 +75,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async { self?.refresh() }
         }
 
+        model.energy.onChange = model.onChange
+
         // Цвет значка меняется сразу, даже если режим переключили в настройках macOS.
         NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
             self?.refresh()
@@ -103,6 +107,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         defaults.set(Updater.currentVersion, forKey: "lastVersion")
     }
+
+    func applicationWillTerminate(_ notification: Notification) { model.energy.save() }
 
     func menuWillOpen(_ menu: NSMenu) { menuIsOpen = true }
     func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
@@ -262,6 +268,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             showError(s.removeFailed, details)
         case .done:
             model.telegram.disconnect()
+            model.energy.remove()
             NSApp.terminate(nil)
         }
     }
@@ -290,8 +297,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func refresh() {
         applyLanguage()
         model.refresh()
+        model.energy.tick()
         updateAutomatically()
         let s = model.strings
+        energyItem.isHidden = !model.energy.showInMenu
+        let period = model.energy.periodText(model.language)
+        energyItem.title = s.energyMenu(model.energy.amountText(model.language), model.energy.period == nil ? period.lowercased() : period)
         updateItem.title = readyUpdate.map { s.installUpdate($0.version) } ?? s.checkUpdates
         for item in limitMenu.items {
             item.state = model.config.enabled && item.tag == model.config.limit ? .on : .off

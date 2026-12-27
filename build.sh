@@ -12,7 +12,7 @@ FLAGS=(-O -swift-version 5 -target arm64-apple-macos13.0)
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
-xcrun swiftc "${FLAGS[@]}" Sources/Shared/*.swift Sources/App/*.swift -o "$APP/Contents/MacOS/FishCharge"
+xcrun swiftc "${FLAGS[@]}" Sources/Shared/*.swift Sources/Helper/SMC.swift Sources/App/*.swift -o "$APP/Contents/MacOS/FishCharge"
 xcrun swiftc "${FLAGS[@]}" Sources/Shared/*.swift Sources/Helper/*.swift -o "$HELPER"
 cp Resources/Info.plist "$APP/Contents/"
 cp Resources/AppIcon.icns Resources/local.fishcharge.helper.plist Resources/service.sh "$APP/Contents/Resources/"

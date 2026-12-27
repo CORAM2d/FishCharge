@@ -1,5 +1,11 @@
 # Co nowego
 
+## 1.18.2
+- Nowa sekcja „Zużycie energii” w ustawieniach: FishCharge zapisuje, ile energii zużywa cały Mac. W kalendarzu można wybrać jeden dzień lub kilka dni, domyślnie dzisiaj.
+- Sumę za wybrany okres można pokazać w menu, pod stanem ładowania.
+- Liczone, gdy FishCharge działa, na baterii i na ładowarce. Sen na baterii jest szacowany na podstawie zużytego ładunku. Sen na ładowarce, straty zasilacza i ładowanie baterii nie są wliczane.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: odczyty czujnika mocy i szacunek snu.
+
 ## 1.18.1
 - Powiadomienia w Telegramie przez własnego bota, konfiguracja w ustawieniach. Token bota jest przechowywany w pęku kluczy macOS.
 - Klasyczna ikona ma teraz kolory macOS: zwykle biała lub czarna, żółta w trybie niskiego zużycia energii, czerwona, gdy macOS zgłasza niski poziom baterii. Gdy ładowarka jest podłączona, ale ładowanie jest zatrzymane, zamiast błyskawicy widać wtyczkę.
