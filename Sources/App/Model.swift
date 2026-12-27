@@ -51,16 +51,18 @@ final class Model: ObservableObject {
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
+<<<<<<< HEAD
     let telegram: TelegramLink
     let energy = EnergyMeter()
+=======
+    let telegram = TelegramLink()
+>>>>>>> app-1.7
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
     var onUninstall: (() -> Void)?
     var onCheckUpdates: (() -> Void)?
     var strings: Strings { language.strings }
-
-    @MainActor init() { telegram = TelegramLink() }
 
     /// macOS считает заряд низким. По этому же признаку краснеет штатный значок.
     var systemLowBattery: Bool {
