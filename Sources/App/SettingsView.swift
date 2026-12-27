@@ -3,8 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var model: Model
 
-    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
-
     private var s: Strings { model.strings }
 
     private var limit: Binding<Double> {
@@ -42,7 +40,20 @@ struct SettingsView: View {
                 Toggle(s.openAtLogin,
                        isOn: Binding(get: { model.autostart }, set: { model.setAutostart($0) }))
                 Toggle(s.showCharge, isOn: $model.showPercent)
-                LabeledContent(s.version, value: version)
+                Toggle(s.classicIcon, isOn: $model.classicIcon)
+                LabeledContent(s.version, value: Updater.currentVersion)
+            }
+            Section(s.sectionUpdates) {
+                Picker(s.updateMode, selection: $model.autoUpdate) {
+                    Text(s.updateAuto).tag(true)
+                    Text(s.updateManual).tag(false)
+                }
+                Text(model.autoUpdate ? s.updateAutoHint : s.updateManualHint)
+                    .font(.callout).foregroundStyle(.secondary)
+                Button(s.checkUpdates) { model.onCheckUpdates?() }
+                if let status = model.updateStatus.text(s) {
+                    Text(status).font(.callout).foregroundStyle(.secondary)
+                }
             }
             if let message = model.message {
                 Text(message.text(s)).foregroundStyle(.red)
@@ -53,6 +64,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 680)
+        .frame(width: 440)
+        .frame(minHeight: 400, idealHeight: 900, maxHeight: .infinity)
     }
 }

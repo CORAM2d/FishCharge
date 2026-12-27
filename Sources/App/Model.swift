@@ -16,24 +16,45 @@ enum Message {
     }
 }
 
+enum UpdateStatus {
+    case idle, checking, upToDate
+    case available(String), downloading(String), ready(String), failed(String)
+
+    func text(_ s: Strings) -> String? {
+        switch self {
+        case .idle: return nil
+        case .checking: return s.updateChecking
+        case .upToDate: return s.updateNone(Updater.currentVersion)
+        case .available(let version): return s.updateAvailable(version)
+        case .downloading(let version): return s.updateDownloading(version)
+        case .ready(let version): return s.updateReady(version)
+        case .failed(let reason): return s.updateFailed + ": " + reason
+        }
+    }
+}
+
 final class Model: ObservableObject {
     @Published var language = Language.saved { didSet { language.save(); onChange?() } }
-    @Published var config = Config.load() ?? Config() { didSet { save() } }
+    @Published var config = Demo.current == nil ? Config.load() ?? Config() : Config() { didSet { save() } }
     @Published var notifyLimit = Model.flag("notifyLimit") { didSet { UserDefaults.standard.set(notifyLimit, forKey: "notifyLimit") } }
     @Published var notifyLow = Model.flag("notifyLow") { didSet { UserDefaults.standard.set(notifyLow, forKey: "notifyLow") } }
     @Published var askAtHalf = Model.flag("askAtHalf") { didSet { UserDefaults.standard.set(askAtHalf, forKey: "askAtHalf") } }
+    @Published var autoUpdate = Model.flag("autoUpdate") { didSet { UserDefaults.standard.set(autoUpdate, forKey: "autoUpdate"); onChange?() } }
+    @Published var updateStatus = UpdateStatus.idle
     @Published var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published var showPercent = Model.flag("showPercent") { didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent"); onChange?() } }
+    @Published var classicIcon = Demo.current?.classic ?? UserDefaults.standard.bool(forKey: "classicIcon") { didSet { UserDefaults.standard.set(classicIcon, forKey: "classicIcon"); onChange?() } }
     @Published var autostart = SMAppService.mainApp.status == .enabled
     @Published var message: Message?
     @Published var battery: BatteryState?
     @Published var helper: HelperStatus?
-    @Published var setupNeeded = Installer.isNeeded
+    @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
     var onUninstall: (() -> Void)?
+    var onCheckUpdates: (() -> Void)?
     var strings: Strings { language.strings }
 
     private static func flag(_ key: String) -> Bool {
@@ -41,6 +62,7 @@ final class Model: ObservableObject {
     }
 
     private func save() {
+        guard Demo.current == nil else { onChange?(); return }
         do {
             let data = try JSONEncoder().encode(config.clamped)
             // Без .atomic: папка принадлежит root, пользователь может менять только сам файл.
@@ -49,6 +71,14 @@ final class Model: ObservableObject {
             message = .saveFailed
         }
         onChange?()
+    }
+
+    /// После обновления macOS может забыть автозапуск, тогда включаем его снова.
+    func restoreAutostart() {
+        let status = SMAppService.mainApp.status
+        if UserDefaults.standard.bool(forKey: "autostart"), status == .notRegistered || status == .notFound {
+            setAutostart(true)
+        }
     }
 
     func setAutostart(_ on: Bool) {
@@ -60,6 +90,7 @@ final class Model: ObservableObject {
             message = .autostartFailed(error.localizedDescription)
         }
         autostart = SMAppService.mainApp.status == .enabled
+        UserDefaults.standard.set(on, forKey: "autostart")
     }
 
     func setLowPower(_ on: Bool) {
@@ -76,6 +107,12 @@ final class Model: ObservableObject {
     }
 
     func refresh() {
+        if let demo = Demo.current {
+            lowPower = demo.lowPower
+            battery = demo.battery
+            helper = demo.helper
+            return
+        }
         lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         battery = BatteryState.read()
         helper = FileManager.default.contents(atPath: Paths.status)

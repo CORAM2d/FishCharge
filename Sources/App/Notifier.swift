@@ -9,6 +9,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private var strings = Strings.en
     var onEnableLowPower: (() -> Void)?
     var onOpenQuestion: (() -> Void)?
+    var onOpenUpdate: (() -> Void)?
 
     func start(denied: @escaping () -> Void) {
         center.delegate = self
@@ -60,6 +61,14 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    func updateReady(_ version: String) {
+        send("update", strings.updateReady(version), strings.updateReadyBody, category: "update")
+    }
+
+    func updateDone(_ version: String) {
+        send("updated", strings.updateDone(version), "")
+    }
+
     private func send(_ id: String, _ title: String, _ body: String, category: String = "") {
         let content = UNMutableNotificationContent()
         content.title = title
@@ -76,6 +85,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         DispatchQueue.main.async {
             if action == "lpm_yes" { self.onEnableLowPower?() }
             else if category == "half" && action == UNNotificationDefaultActionIdentifier { self.onOpenQuestion?() }
+            else if category == "update" && action == UNNotificationDefaultActionIdentifier { self.onOpenUpdate?() }
             done()
         }
     }
