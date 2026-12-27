@@ -130,6 +130,21 @@ struct Strings {
     let telegramTest: String
     let telegramTestText: String
     let telegramDisconnect: String
+    let sectionEnergy: String
+    let energyInMenu: String
+    let energyPeriod: String
+    let energyToday: String
+    let energyUsed: String
+    let energyNoData: String
+    let energyAsleep: (String) -> String
+    let energySince: (String) -> String
+    let energyHint: String
+    let energyUnavailable: String
+    let energyCalendarHint: String
+    let energyDone: String
+    let energyMenu: (String, String) -> String
+    let unitWh: String
+    let unitKWh: String
 }
 
 extension Strings {
@@ -190,7 +205,7 @@ extension Strings {
         setupItem: "Install or Repair…",
         removeItem: "Uninstall FishCharge…",
         removeTitle: "Uninstall FishCharge?",
-        removeBody: "The app, the charging service and the charge limit will be removed. Your Mac will charge as usual.",
+        removeBody: "The app, the charging service, the charge limit and the energy records will be removed. Your Mac will charge as usual.",
         removeConfirm: "Uninstall",
         removePrompt: "FishCharge wants to remove the charging service.",
         removeFailed: "Could not uninstall",
@@ -224,7 +239,22 @@ extension Strings {
         telegramSend: { "Send notifications through @\($0)" },
         telegramTest: "Send a Test Message",
         telegramTestText: "FishCharge is connected. Notifications will arrive here.",
-        telegramDisconnect: "Disconnect"
+        telegramDisconnect: "Disconnect",
+        sectionEnergy: "Energy Use",
+        energyInMenu: "Show in the menu",
+        energyPeriod: "Period",
+        energyToday: "Today",
+        energyUsed: "Used by the Mac",
+        energyNoData: "no data",
+        energyAsleep: { "Including about \($0) during sleep on battery (estimate)" },
+        energySince: { "Recorded since \($0)" },
+        energyHint: "Counted while FishCharge is running, on battery and on the charger. Adapter losses, battery charging and sleep on the charger are not included.",
+        energyUnavailable: "This Mac does not report its power right now.",
+        energyCalendarHint: "Click a day, or drag across several days.",
+        energyDone: "Done",
+        energyMenu: { "Energy, \($1): \($0)" },
+        unitWh: "Wh",
+        unitKWh: "kWh"
     )
 
     static let pl = Strings(
@@ -284,7 +314,7 @@ extension Strings {
         setupItem: "Zainstaluj lub napraw…",
         removeItem: "Odinstaluj FishCharge…",
         removeTitle: "Odinstalować FishCharge?",
-        removeBody: "Aplikacja, usługa ładowania i limit zostaną usunięte. Mac będzie ładować się jak zwykle.",
+        removeBody: "Aplikacja, usługa ładowania, limit i dane o zużyciu energii zostaną usunięte. Mac będzie ładować się jak zwykle.",
         removeConfirm: "Odinstaluj",
         removePrompt: "FishCharge chce usunąć usługę ładowania.",
         removeFailed: "Nie udało się odinstalować",
@@ -318,7 +348,22 @@ extension Strings {
         telegramSend: { "Wysyłaj powiadomienia przez @\($0)" },
         telegramTest: "Wyślij wiadomość testową",
         telegramTestText: "FishCharge jest połączony. Powiadomienia będą przychodzić tutaj.",
-        telegramDisconnect: "Odłącz"
+        telegramDisconnect: "Odłącz",
+        sectionEnergy: "Zużycie energii",
+        energyInMenu: "Pokazuj w menu",
+        energyPeriod: "Okres",
+        energyToday: "Dzisiaj",
+        energyUsed: "Zużycie Maca",
+        energyNoData: "brak danych",
+        energyAsleep: { "W tym około \($0) podczas snu na baterii (szacunek)" },
+        energySince: { "Dane od \($0)" },
+        energyHint: "Liczone, gdy FishCharge działa, na baterii i na ładowarce. Bez strat zasilacza, ładowania baterii i snu na ładowarce.",
+        energyUnavailable: "Ten Mac nie podaje teraz poboru mocy.",
+        energyCalendarHint: "Kliknij dzień lub przeciągnij przez kilka dni.",
+        energyDone: "Gotowe",
+        energyMenu: { "Energia, \($1): \($0)" },
+        unitWh: "Wh",
+        unitKWh: "kWh"
     )
 
     static let es = Strings(
@@ -378,7 +423,7 @@ extension Strings {
         setupItem: "Instalar o reparar…",
         removeItem: "Desinstalar FishCharge…",
         removeTitle: "¿Desinstalar FishCharge?",
-        removeBody: "Se eliminarán la app, el servicio de carga y el límite. El Mac se cargará como siempre.",
+        removeBody: "Se eliminarán la app, el servicio de carga, el límite y los datos de consumo. El Mac se cargará como siempre.",
         removeConfirm: "Desinstalar",
         removePrompt: "FishCharge quiere eliminar el servicio de carga.",
         removeFailed: "No se pudo desinstalar",
@@ -412,7 +457,22 @@ extension Strings {
         telegramSend: { "Enviar notificaciones con @\($0)" },
         telegramTest: "Enviar un mensaje de prueba",
         telegramTestText: "FishCharge está conectado. Las notificaciones llegarán aquí.",
-        telegramDisconnect: "Desconectar"
+        telegramDisconnect: "Desconectar",
+        sectionEnergy: "Consumo de energía",
+        energyInMenu: "Mostrar en el menú",
+        energyPeriod: "Periodo",
+        energyToday: "Hoy",
+        energyUsed: "Consumo del Mac",
+        energyNoData: "sin datos",
+        energyAsleep: { "Incluye unos \($0) en reposo con batería (estimación)" },
+        energySince: { "Datos desde el \($0)" },
+        energyHint: "Se cuenta mientras FishCharge está abierto, con batería y con cargador. No incluye las pérdidas del adaptador, la carga de la batería ni el reposo con cargador.",
+        energyUnavailable: "Este Mac no informa ahora de su potencia.",
+        energyCalendarHint: "Haz clic en un día o arrastra sobre varios.",
+        energyDone: "Listo",
+        energyMenu: { "Energía, \($1): \($0)" },
+        unitWh: "Wh",
+        unitKWh: "kWh"
     )
 
     static let ja = Strings(
@@ -472,7 +532,7 @@ extension Strings {
         setupItem: "インストールまたは修復…",
         removeItem: "FishChargeをアンインストール…",
         removeTitle: "FishChargeをアンインストールしますか？",
-        removeBody: "アプリ、充電サービス、上限の設定が削除されます。Macは通常どおり充電されます。",
+        removeBody: "アプリ、充電サービス、上限の設定、消費電力量の記録が削除されます。Macは通常どおり充電されます。",
         removeConfirm: "アンインストール",
         removePrompt: "FishChargeが充電サービスを削除しようとしています。",
         removeFailed: "アンインストールできませんでした",
@@ -506,7 +566,22 @@ extension Strings {
         telegramSend: { "@\($0)で通知を送信" },
         telegramTest: "テストメッセージを送信",
         telegramTestText: "FishChargeが接続されました。通知はここに届きます。",
-        telegramDisconnect: "接続を解除"
+        telegramDisconnect: "接続を解除",
+        sectionEnergy: "消費電力量",
+        energyInMenu: "メニューに表示",
+        energyPeriod: "期間",
+        energyToday: "今日",
+        energyUsed: "Macの消費量",
+        energyNoData: "データなし",
+        energyAsleep: { "うちバッテリーでのスリープ中：約\($0)（推定）" },
+        energySince: { "記録開始：\($0)" },
+        energyHint: "FishChargeの実行中に、バッテリー使用時も充電器接続時も計測します。アダプタの損失、バッテリーの充電、充電器接続中のスリープは含みません。",
+        energyUnavailable: "このMacは現在、電力を報告していません。",
+        energyCalendarHint: "1日をクリックするか、複数の日をドラッグしてください。",
+        energyDone: "完了",
+        energyMenu: { "消費電力量（\($1)）：\($0)" },
+        unitWh: "Wh",
+        unitKWh: "kWh"
     )
 
     static let ru = Strings(
@@ -566,7 +641,7 @@ extension Strings {
         setupItem: "Установить или восстановить…",
         removeItem: "Удалить FishCharge…",
         removeTitle: "Удалить FishCharge?",
-        removeBody: "Программа, служба зарядки и лимит будут удалены. Mac снова будет заряжаться как обычно.",
+        removeBody: "Программа, служба зарядки, лимит и данные об энергопотреблении будут удалены. Mac снова будет заряжаться как обычно.",
         removeConfirm: "Удалить",
         removePrompt: "FishCharge хочет удалить службу зарядки.",
         removeFailed: "Удалить не удалось",
@@ -600,6 +675,21 @@ extension Strings {
         telegramSend: { "Отправлять уведомления через @\($0)" },
         telegramTest: "Отправить проверочное сообщение",
         telegramTestText: "FishCharge подключён. Уведомления будут приходить сюда.",
-        telegramDisconnect: "Отключить"
+        telegramDisconnect: "Отключить",
+        sectionEnergy: "Учет энергопотребления",
+        energyInMenu: "Показывать в меню",
+        energyPeriod: "Период",
+        energyToday: "Сегодня",
+        energyUsed: "Потребление Mac",
+        energyNoData: "нет данных",
+        energyAsleep: { "Из них во сне от батареи примерно \($0) (оценка)" },
+        energySince: { "Данные собираются с \($0)" },
+        energyHint: "Считается, пока FishCharge запущен, от батареи и от сети. Потери адаптера, зарядка батареи и сон от сети не входят.",
+        energyUnavailable: "Этот Mac сейчас не сообщает свою мощность.",
+        energyCalendarHint: "Щелкните день или проведите мышью по нескольким дням.",
+        energyDone: "Готово",
+        energyMenu: { "Энергия, \($1): \($0)" },
+        unitWh: "Вт·ч",
+        unitKWh: "кВт·ч"
     )
 }

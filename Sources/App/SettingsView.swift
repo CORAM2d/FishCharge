@@ -27,6 +27,7 @@ struct SettingsView: View {
                        isOn: Binding(get: { model.lowPower }, set: { model.setLowPower($0) }))
                 Toggle(s.askAtHalf, isOn: $model.askAtHalf)
             }
+            EnergySection(meter: model.energy, language: model.language)
             Section(s.sectionNotifications) {
                 Toggle(s.notifyLimit, isOn: $model.notifyLimit)
                 Toggle(s.notifyLow(model.lowLevel), isOn: $model.notifyLow)

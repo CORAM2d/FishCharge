@@ -24,6 +24,7 @@
 - **Telegram:** a copy of every notification through your own bot.
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
 - **Updates from GitHub:** automatically once a day or manually, with a button. Choose the mode in settings.
+- **Energy use:** how much energy the whole Mac has used today or in any period.
 - **Launch at login.**
 - **Interface languages:** English, Polish, Spanish, Japanese and Russian.
 
@@ -85,6 +86,16 @@ bash install.sh
 3. Telegram opens your bot. Press **Start** within 5 minutes.
 
 Use **Send a Test Message** to check it. The token is kept in the macOS Keychain on your Mac. Do not share it: anyone who has it can control the bot. After an app update macOS may ask to allow access to the Keychain.
+
+## Energy use
+
+FishCharge records how much energy the whole Mac uses. In settings, open **Energy Use** and choose one day or several days in the calendar. **Show in the menu** adds the total to the icon menu.
+
+- **Measured** by the Mac’s power sensor while FishCharge is running, on battery and on the charger.
+- **Estimated:** sleep on battery, from the charge used.
+- **Not included:** sleep on the charger, adapter losses and battery charging.
+
+The records stay on your Mac in `~/Library/Application Support/FishCharge/energy.json` and are removed when you uninstall the app from settings.
 
 ## How it works
 
