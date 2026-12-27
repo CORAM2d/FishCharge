@@ -22,6 +22,7 @@
 - **Charge limit** from 50 to 100%. It works even when the app is closed.
 - **Notifications** when the limit is reached and when the battery drops to 20%.
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
+- **Updates from GitHub:** automatically once a day or manually, with a button. Choose the mode in settings.
 - **Launch at login.**
 - **Interface languages:** English, Polish, Spanish, Japanese and Russian.
 
@@ -29,10 +30,18 @@
 
 | Look | Low Power Mode | Power |
 |:---:|---|---|
-| <img src="docs/status-green-battery.png" width="66" alt="Green battery, black fish"> | off | on battery |
-| <img src="docs/status-green-charging.png" width="66" alt="Green battery, red fish"> | off | charger connected |
-| <img src="docs/status-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | on | on battery |
-| <img src="docs/status-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Green battery, black fish"> | off | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Green battery, red fish"> | off | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | on | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic, any mode | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic, any mode | charger connected |
+
+The classic icon has no fish and follows the macOS colors. Turn it on in settings.
+
+<p align="center">
+  <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-en.png" alt="FishCharge menu with sample battery data">
+</p>
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-en.png" width="440" alt="FishCharge settings with sample battery data">
@@ -51,7 +60,7 @@ Terminal is not needed.
 
 Steps 3 and 4 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
 
-**Update:** quit FishCharge, then download and open the new version and click **Install**. macOS may ask for steps 3 and 4 again.
+**Update:** FishCharge 1.6 and later finds new versions itself. In automatic mode it checks once a day and installs them; in manual mode choose **Check for Updates…**. macOS asks for the password only when the charging service has changed. From 1.5 or earlier, quit FishCharge, download the new version as in step 1, open it and click **Install**.
 
 **Check:** set the limit slightly below the current charge and plug in the cable. The menu should say that charging has stopped.
 

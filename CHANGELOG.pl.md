@@ -1,5 +1,12 @@
 # Co nowego
 
+## 1.6
+- Uaktualnienia z GitHuba: automatycznie raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach. Pobrane archiwum jest sprawdzane przed instalacją, a hasło jest potrzebne tylko wtedy, gdy zmieniła się usługa ładowania.
+- „Ustawienia…” są teraz na dole menu ikony, tuż nad „Zakończ”.
+- Klasyczna ikona bez rybki, przełącznik w ustawieniach: na baterii same cyfry, po podłączeniu ładowarki cyfry i błyskawica, kolory jak w macOS.
+- Cyfry leżą na tej samej linii pikseli co na baterii macOS i mają tę samą grubość; pusta część baterii jest jaśniejsza.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: uaktualnienie z jednej wersji do następnej.
+
 ## 1.5
 - Instalacja bez Terminala: aplikacja sama instaluje i aktualizuje usługę ładowania, a macOS prosi o hasło we własnym oknie.
 - Odinstalowanie z poziomu ustawień.

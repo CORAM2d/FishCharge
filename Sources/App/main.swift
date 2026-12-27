@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let model = Model()
     let notifier = Notifier()
     var statusItem: NSStatusItem!
@@ -17,13 +17,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let systemBatteryItem = NSMenuItem(title: "", action: #selector(AppDelegate.openSystemBattery), keyEquivalent: "")
     let setupItem = NSMenuItem(title: "", action: #selector(AppDelegate.offerSetup), keyEquivalent: "")
     let quitItem = NSMenuItem(title: "", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let updateItem = NSMenuItem(title: "", action: #selector(AppDelegate.updateClicked), keyEquivalent: "")
     var shownLanguage: Language?
+
+    var menuIsOpen = false
+    var updateInProgress = false
+    var readyUpdate: Updater.Ready?
+    var nextUpdateCheck = Date().addingTimeInterval(30)
     let powerItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         let menu = NSMenu()
+        menu.delegate = self
         menu.addItem(infoItem)
         menu.addItem(stateItem)
         setupItem.target = self
@@ -43,11 +50,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         powerItem.target = self
         menu.addItem(powerItem)
 
-        for item in [settingsItem, systemBatteryItem] {
-            item.target = self
-            menu.addItem(item)
-        }
+        for item in [systemBatteryItem, updateItem, settingsItem] { item.target = self }
+        menu.addItem(systemBatteryItem)
         menu.addItem(.separator())
+        menu.addItem(updateItem)
+        menu.addItem(settingsItem)
         menu.addItem(quitItem)
         statusItem.menu = menu
 
@@ -55,9 +62,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.onOpenQuestion = { [weak self] in self?.askAboutLowPower() }
         model.onInstall = { [weak self] in self?.offerSetup() }
         model.onUninstall = { [weak self] in self?.offerUninstall() }
-        notifier.start { [weak self] in
+        notifier.onOpenUpdate = { [weak self] in self?.installReadyUpdate() }
+        model.onCheckUpdates = { [weak self] in self?.updateClicked() }
+        if Demo.current == nil { notifier.start { [weak self] in
             self?.model.message = .allowNotifications
-        }
+        } }
         model.onChange = { [weak self] in
             DispatchQueue.main.async { self?.refresh() }
         }
@@ -72,17 +81,141 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         timer = t
         refresh()
 
+        if let demo = Demo.current {
+            DispatchQueue.main.async { [weak self] in
+                if demo.opens == "settings" { self?.openSettings() }
+                if demo.opens == "menu" { self?.statusItem.button?.performClick(nil) }
+            }
+            return
+        }
         if model.setupNeeded {
             DispatchQueue.main.async { [weak self] in self?.offerSetup() }
         }
+        let defaults = UserDefaults.standard
+        if let last = defaults.object(forKey: "lastUpdateCheck") as? Date {
+            nextUpdateCheck = max(nextUpdateCheck, last.addingTimeInterval(24 * 3600))
+        }
+        if let previous = defaults.string(forKey: "lastVersion"), Updater.isNewer(Updater.currentVersion, than: previous) {
+            notifier.updateDone(Updater.currentVersion)
+            model.restoreAutostart()
+        }
+        defaults.set(Updater.currentVersion, forKey: "lastVersion")
+    }
+
+    func menuWillOpen(_ menu: NSMenu) { menuIsOpen = true }
+    func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
+
+    // MARK: обновления
+
+    @objc func updateClicked() {
+        if readyUpdate != nil { installReadyUpdate() } else { checkForUpdates(manual: true) }
+    }
+
+    func checkForUpdates(manual: Bool) {
+        guard !updateInProgress else { return }
+        updateInProgress = true
+        model.updateStatus = .checking
+        Task { @MainActor [weak self] in
+            await self?.runUpdateCheck(manual: manual)
+            self?.updateInProgress = false
+            self?.refresh()
+        }
+    }
+
+    @MainActor
+    private func runUpdateCheck(manual: Bool) async {
+        do {
+            let found = try await Updater.latest()
+            UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
+            nextUpdateCheck = Date().addingTimeInterval(24 * 3600)
+            guard let update = found else {
+                model.updateStatus = .upToDate
+                if manual { showInfo(model.strings.updateNone(Updater.currentVersion)) }
+                return
+            }
+            model.updateStatus = .available(update.version)
+            if manual && !confirmUpdate(update) { return }
+            model.updateStatus = .downloading(update.version)
+            let ready = try await Updater.download(update)
+            readyUpdate = ready
+            model.updateStatus = .ready(ready.version)
+            if manual {
+                installReadyUpdate()
+            } else if ready.needsPassword {
+                notifier.updateReady(ready.version)
+            }
+        } catch {
+            nextUpdateCheck = Date().addingTimeInterval(3600)
+            model.updateStatus = .failed(error.localizedDescription)
+            if manual { showError(model.strings.updateFailed, error.localizedDescription) }
+        }
+    }
+
+    func confirmUpdate(_ update: Updater.Update) -> Bool {
+        let s = model.strings
+        let alert = NSAlert()
+        alert.messageText = s.updateAvailable(update.version)
+        alert.informativeText = s.updateAskBody
+        alert.addButton(withTitle: s.setupInstall)
+        alert.addButton(withTitle: s.later)
+        alert.addButton(withTitle: s.updateWhatsNew)
+        NSApp.activate(ignoringOtherApps: true)
+        let answer = alert.runModal()
+        if answer == .alertThirdButtonReturn { NSWorkspace.shared.open(update.page) }
+        return answer == .alertFirstButtonReturn
+    }
+
+    /// Установка по просьбе пользователя. Пароль нужен, если изменилась служба или нет прав на замену программы.
+    func installReadyUpdate() {
+        guard let ready = readyUpdate else { return }
+        guard FileManager.default.fileExists(atPath: ready.appPath) else {
+            readyUpdate = nil       // временная папка очищена, скачиваем заново
+            checkForUpdates(manual: true)
+            return
+        }
+        if !ready.needsPassword, (try? Installer.replaceApp(with: ready.appPath)) != nil {
+            Installer.relaunchInstalledCopy()
+            return
+        }
+        let s = model.strings
+        NSApp.activate(ignoringOtherApps: true)
+        switch Installer.install(from: ready.appPath, prompt: s.setupPrompt) {
+        case .cancelled: break
+        case .failed(let details): showError(s.updateFailed, details)
+        case .done: Installer.relaunchInstalledCopy()
+        }
+    }
+
+    /// Автоматический режим: проверка раз в день и установка, когда программой не пользуются.
+    func updateAutomatically() {
+        guard model.autoUpdate, Demo.current == nil, !model.setupNeeded, !updateInProgress else { return }
+        if let ready = readyUpdate {
+            let idle = !menuIsOpen && NSApp.modalWindow == nil && window?.isVisible != true
+            guard idle, !ready.needsPassword else { return }
+            do {
+                try Installer.replaceApp(with: ready.appPath)
+                Installer.relaunchInstalledCopy()
+            } catch {
+                readyUpdate?.needsPassword = true
+                notifier.updateReady(ready.version)
+            }
+        } else if Date() >= nextUpdateCheck, NSApp.modalWindow == nil {
+            checkForUpdates(manual: false)
+        }
+    }
+
+    func showInfo(_ title: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     // Установка и обновление. Окно с паролем показывает macOS.
     @objc func offerSetup() {
         let s = model.strings
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let alert = NSAlert()
-        alert.messageText = s.setupTitle(version)
+        alert.messageText = s.setupTitle(Updater.currentVersion)
         alert.informativeText = s.setupBody
         alert.addButton(withTitle: s.setupInstall)
         alert.addButton(withTitle: s.later)
@@ -148,13 +281,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsItem.title = s.settings
         systemBatteryItem.title = s.systemBattery
         quitItem.title = s.quit
-        notifier.setStrings(s)
+        if Demo.current == nil { notifier.setStrings(s) }
     }
 
     @objc func refresh() {
         applyLanguage()
         model.refresh()
+        updateAutomatically()
         let s = model.strings
+        updateItem.title = readyUpdate.map { s.installUpdate($0.version) } ?? s.checkUpdates
         for item in limitMenu.items {
             item.state = model.config.enabled && item.tag == model.config.limit ? .on : .off
         }
@@ -163,16 +298,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         powerItem.state = model.lowPower ? .on : .off
         guard let b = model.battery else {
             infoItem.title = s.noBattery
-            statusItem.button?.image = statusIcon(percent: nil, lowPower: model.lowPower, pluggedIn: false,
-                                                  showPercent: false, description: s.noBattery)
+            statusItem.button?.image = statusIcon(IconState(lowPower: model.lowPower, classic: model.classicIcon),
+                                                  description: s.noBattery)
             return
         }
         infoItem.title = "\(s.charge(b.percent)) · \(b.pluggedIn ? s.cableConnected : s.onBattery)"
         // В режиме адаптера на лимите macOS может считать кабель отключённым.
         let adapterHold = model.helper?.mode == "adapter" && model.helper?.holding == true
-        statusItem.button?.image = statusIcon(percent: b.percent, lowPower: model.lowPower,
-                                              pluggedIn: b.pluggedIn || adapterHold, showPercent: model.showPercent,
-                                              description: s.charge(b.percent))
+        statusItem.button?.image = statusIcon(IconState(
+            percent: b.percent, lowPower: model.lowPower, pluggedIn: b.pluggedIn || adapterHold,
+            showPercent: model.showPercent, classic: model.classicIcon
+        ), description: s.charge(b.percent))
+        guard Demo.current == nil else { return }
         notifier.check(b, config: model.config, notifyLimit: model.notifyLimit,
                        notifyLow: model.notifyLow, low: model.lowLevel,
                        adapterHold: adapterHold,
@@ -206,8 +343,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if window == nil {
             let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
             w.title = "FishCharge"
-            w.styleMask = [.titled, .closable]
+            w.styleMask = [.titled, .closable, .resizable]
             w.isReleasedWhenClosed = false
+            // Все разделы видны сразу, если хватает экрана.
+            let screen = NSScreen.main?.visibleFrame.height ?? 800
+            w.setContentSize(NSSize(width: 440, height: min(900, screen - 60)))
             w.center()
             window = w
         }

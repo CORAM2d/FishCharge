@@ -11,23 +11,32 @@ enum Installer {
     static let appPath = "/Applications/FishCharge.app"
     private static let label = "local.fishcharge.helper"
 
-    /// Нужна установка или обновление: программа не в «Программах», службы нет или она от другой версии.
-    static var isNeeded: Bool {
+    /// Служба не установлена или собрана из других исходников, чем в указанной программе.
+    static func serviceDiffers(from app: String) -> Bool {
         let files = FileManager.default
-        let bundle = Bundle.main.bundlePath
-        return bundle != appPath
-            || !files.contentsEqual(atPath: "\(bundle)/Contents/Helpers/\(label)",
-                                    andPath: "/Library/PrivilegedHelperTools/\(label)")
-            || !files.contentsEqual(atPath: "\(bundle)/Contents/Resources/\(label).plist",
-                                    andPath: "/Library/LaunchDaemons/\(label).plist")
+        return !files.fileExists(atPath: "/Library/PrivilegedHelperTools/\(label)")
+            || !files.fileExists(atPath: "/Library/LaunchDaemons/\(label).plist")
+            || !files.contentsEqual(atPath: app + "/Contents/Resources/service-version",
+                                    andPath: Paths.dir + "/service-version")
     }
 
-    static func install(prompt: String) -> Outcome {
-        run(["install", Bundle.main.bundlePath, NSUserName()], prompt: prompt)
+    /// Нужна установка или обновление: программа не в «Программах» или служба от другой версии.
+    static var isNeeded: Bool {
+        Bundle.main.bundlePath != appPath || serviceDiffers(from: Bundle.main.bundlePath)
+    }
+
+    /// Ставит службу из указанной программы, а саму программу копирует в «Программы».
+    static func install(from app: String = Bundle.main.bundlePath, prompt: String) -> Outcome {
+        run(app, ["install", app, NSUserName()], prompt: prompt)
+    }
+
+    /// Заменяет только программу. Пароль не нужен, служба остаётся прежней.
+    static func replaceApp(with app: String) throws {
+        _ = try FileManager.default.replaceItemAt(URL(fileURLWithPath: appPath), withItemAt: URL(fileURLWithPath: app))
     }
 
     static func uninstall(prompt: String) -> Outcome {
-        run(["uninstall"], prompt: prompt)
+        run(Bundle.main.bundlePath, ["uninstall"], prompt: prompt)
     }
 
     /// Закрывает программу и открывает установленную копию.
@@ -48,8 +57,8 @@ enum Installer {
         }
     }
 
-    private static func run(_ arguments: [String], prompt: String) -> Outcome {
-        let script = Bundle.main.bundlePath + "/Contents/Resources/service.sh"
+    private static func run(_ app: String, _ arguments: [String], prompt: String) -> Outcome {
+        let script = app + "/Contents/Resources/service.sh"
         let command = (["/bin/bash", script] + arguments).map(shellQuoted).joined(separator: " ")
         let source = "do shell script \(appleScriptQuoted(command)) with prompt \(appleScriptQuoted(prompt)) with administrator privileges"
         var error: NSDictionary?

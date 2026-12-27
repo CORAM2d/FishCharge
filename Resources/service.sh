@@ -68,6 +68,7 @@ case "${1:-}" in
     launchctl bootout "system/$LABEL" 2>/dev/null || true
     install_service "$APP" "$OWNER"
     start_service
+    install -o root -g wheel -m 644 "$APP/Contents/Resources/service-version" "$DIR/service-version"
     copy_app "$APP" "$OWNER"
     ;;
   uninstall)
