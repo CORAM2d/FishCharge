@@ -78,7 +78,7 @@ A helper service running as root checks the charge every 5 seconds and controls 
 
 ## Troubleshooting
 
-Check the service log at `/var/log/fishcharge.log`. Then if **Install or Repair…** in settings does not help, open an [issue](../../issues) with your Mac model and macOS version.
+Check the service log at `/var/log/fishcharge.log`. If **Install or Repair…** in settings does not help, open an [issue](../../issues) with your Mac model and macOS version.
 
 ## Project structure
 
