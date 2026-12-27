@@ -3,7 +3,7 @@
 ## 1.5
 - Installation without Terminal: the app installs and updates its charging service itself, and macOS asks for the password in its own window.
 - Uninstall from settings.
-- Not yet confirmed on a real MacBook: the first install from the app and charging actually stopping at the limit.
+- Tested on a real MacBook: 1.5 runs, and the charge limit worked in earlier versions. The limit in 1.5 itself is still being tested.
 
 ## 1.4
 - The menu bar icon now matches the size, corners and font of the macOS battery and has no outline. The fish and the digits are centered.

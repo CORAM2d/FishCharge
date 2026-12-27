@@ -3,7 +3,7 @@
 ## 1.5
 - Instalacja bez Terminala: aplikacja sama instaluje i aktualizuje usługę ładowania, a macOS prosi o hasło we własnym oknie.
 - Odinstalowanie z poziomu ustawień.
-- Jeszcze niepotwierdzone na prawdziwym MacBooku: pierwsza instalacja z aplikacji i faktyczne zatrzymanie ładowania na limicie.
+- Sprawdzone na prawdziwym MacBooku: wersja 1.5 działa, a limit ładowania działał w poprzednich wersjach. Limit w samej wersji 1.5 jest jeszcze sprawdzany.
 
 ## 1.4
 - Ikona na pasku menu ma teraz rozmiar, zaokrąglenia i czcionkę jak bateria macOS, bez obramowania. Rybka i cyfry są wyśrodkowane.
