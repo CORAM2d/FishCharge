@@ -5,7 +5,7 @@
 - „Ustawienia…” są teraz na dole menu ikony, tuż nad „Zakończ”.
 - Klasyczna ikona bez rybki, przełącznik w ustawieniach: na baterii same cyfry, po podłączeniu ładowarki cyfry i błyskawica, kolory jak w macOS.
 - Cyfry leżą na tej samej linii pikseli co na baterii macOS i mają tę samą grubość; pusta część baterii jest jaśniejsza.
-- Jeszcze niepotwierdzone na prawdziwym MacBooku: uaktualnienie z jednej wersji do następnej.
+- Automatyczne uaktualnienie bez hasła sprawdzono na Macu kompilującym w GitHubie. Jeszcze niepotwierdzone: uaktualnienie wymagające hasła oraz uaktualnienie na prawdziwym MacBooku.
 
 ## 1.5
 - Instalacja bez Terminala: aplikacja sama instaluje i aktualizuje usługę ładowania, a macOS prosi o hasło we własnym oknie.
