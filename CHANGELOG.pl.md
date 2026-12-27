@@ -1,0 +1,19 @@
+# Co nowego
+
+## 1.4
+- Ikona na pasku menu ma teraz rozmiar, zaokrąglenia i czcionkę jak bateria macOS, bez obramowania. Rybka i cyfry są wyśrodkowane.
+
+## 1.3
+- Wybór języka w ustawieniach: angielski, polski, hiszpański, japoński lub rosyjski. Do pierwszego wyboru używany jest język systemu, a jeśli nie ma go na liście, angielski.
+- Skrypty instalacji i odinstalowania wyświetlają komunikaty po rosyjsku, jeśli to język systemu, a w pozostałych przypadkach po angielsku.
+
+## 1.2
+- Ikona na pasku menu ma stały rozmiar. Poziom baterii jest pokazany cyframi, bez znaku %.
+- Rybka jest czerwona, gdy ładowarka jest podłączona, i czarna przy pracy z baterii.
+
+## 1.1
+- Nowa ikona: pionowa rybka i poziom naładowania wewnątrz baterii. Bateria jest żółta, gdy tryb niskiego zużycia energii jest włączony, i zielona, gdy jest wyłączony.
+- Numer wersji w ustawieniach.
+
+## 1.0
+- Pierwsza wersja: limit ładowania, powiadomienia, tryb niskiego zużycia energii i uruchamianie przy logowaniu.

@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check scripts and plists
+        run: |
+          for script in *.sh; do bash -n "$script"; done
+          plutil -lint Resources/*.plist
+      - name: Build FishCharge.app
+        run: |
+          bash build.sh build
+          VERSION="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          ditto -c -k --keepParent build/FishCharge.app "FishCharge-$VERSION.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FishCharge
+          path: FishCharge-*.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: FishCharge
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PLIST_VERSION="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          [[ "$VERSION" == "$PLIST_VERSION" ]] || { echo "Tag $VERSION does not match version $PLIST_VERSION in Info.plist"; exit 1; }
+          : > notes.md
+          for entry in "English:CHANGELOG.md" "Polski:CHANGELOG.pl.md" "Русский:CHANGELOG.ru.md"; do
+            TEXT="$(awk -v v="$VERSION" '/^## /{on=($2==v); next} on' "${entry#*:}")"
+            [[ -n "$TEXT" ]] || { echo "No $VERSION entry in ${entry#*:}"; exit 1; }
+            printf '### %s\n%s\n\n' "${entry%%:*}" "$TEXT" >> notes.md
+          done
+          gh release create "$GITHUB_REF_NAME" "FishCharge-$VERSION.zip" --title "FishCharge $VERSION" --notes-file notes.md

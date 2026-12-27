@@ -1,0 +1,54 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @ObservedObject var model: Model
+
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+
+    private var s: Strings { model.strings }
+
+    private var limit: Binding<Double> {
+        Binding(get: { Double(model.config.limit) },
+                set: { let v = Int($0.rounded()); if v != model.config.limit { model.config.limit = v } })
+    }
+
+    var body: some View {
+        Form {
+            Section(s.sectionCharging) {
+                Toggle(s.limitCharging, isOn: $model.config.enabled)
+                VStack(alignment: .leading) {
+                    Text(s.maxCharge(model.config.limit))
+                    Slider(value: limit, in: 50...100, step: 5)
+                }
+                Stepper(s.resumeGap(model.config.resumeGap),
+                        value: $model.config.resumeGap, in: 1...20)
+                Text(model.helperText).font(.callout).foregroundStyle(.secondary)
+            }
+            Section(s.sectionPower) {
+                Toggle(s.lowPowerMode,
+                       isOn: Binding(get: { model.lowPower }, set: { model.setLowPower($0) }))
+                Toggle(s.askAtHalf, isOn: $model.askAtHalf)
+            }
+            Section(s.sectionNotifications) {
+                Toggle(s.notifyLimit, isOn: $model.notifyLimit)
+                Toggle(s.notifyLow(model.lowLevel), isOn: $model.notifyLow)
+            }
+            Section(s.sectionGeneral) {
+                Picker(selection: $model.language) {
+                    ForEach(Language.allCases) { Text($0.name).tag($0) }
+                } label: {
+                    Label(s.language, systemImage: "globe")
+                }
+                Toggle(s.openAtLogin,
+                       isOn: Binding(get: { model.autostart }, set: { model.setAutostart($0) }))
+                Toggle(s.showCharge, isOn: $model.showPercent)
+                LabeledContent(s.version, value: version)
+            }
+            if let message = model.message {
+                Text(message.text(s)).foregroundStyle(.red)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 440, height: 680)
+    }
+}

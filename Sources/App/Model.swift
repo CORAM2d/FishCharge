@@ -1,0 +1,100 @@
+import Foundation
+import ServiceManagement
+
+// Сообщение в настройках. Хранится без текста, чтобы менять язык на лету.
+enum Message {
+    case saveFailed, lowPowerFailed, allowNotifications
+    case autostartFailed(String)
+
+    func text(_ s: Strings) -> String {
+        switch self {
+        case .saveFailed: return s.saveFailed
+        case .lowPowerFailed: return s.lowPowerFailed
+        case .allowNotifications: return s.allowNotifications
+        case .autostartFailed(let reason): return s.autostartFailed(reason)
+        }
+    }
+}
+
+final class Model: ObservableObject {
+    @Published var language = Language.saved { didSet { language.save(); onChange?() } }
+    @Published var config = Config.load() ?? Config() { didSet { save() } }
+    @Published var notifyLimit = Model.flag("notifyLimit") { didSet { UserDefaults.standard.set(notifyLimit, forKey: "notifyLimit") } }
+    @Published var notifyLow = Model.flag("notifyLow") { didSet { UserDefaults.standard.set(notifyLow, forKey: "notifyLow") } }
+    @Published var askAtHalf = Model.flag("askAtHalf") { didSet { UserDefaults.standard.set(askAtHalf, forKey: "askAtHalf") } }
+    @Published var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @Published var showPercent = Model.flag("showPercent") { didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent"); onChange?() } }
+    @Published var autostart = SMAppService.mainApp.status == .enabled
+    @Published var message: Message?
+    @Published var battery: BatteryState?
+    @Published var helper: HelperStatus?
+
+    let lowLevel = 20
+    var onChange: (() -> Void)?
+    var strings: Strings { language.strings }
+
+    private static func flag(_ key: String) -> Bool {
+        UserDefaults.standard.object(forKey: key) as? Bool ?? true
+    }
+
+    private func save() {
+        do {
+            let data = try JSONEncoder().encode(config.clamped)
+            // Без .atomic: папка принадлежит root, пользователь может менять только сам файл.
+            try data.write(to: URL(fileURLWithPath: Paths.config))
+        } catch {
+            message = .saveFailed
+        }
+        onChange?()
+    }
+
+    func setAutostart(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+            message = nil
+        } catch {
+            message = .autostartFailed(error.localizedDescription)
+        }
+        autostart = SMAppService.mainApp.status == .enabled
+    }
+
+    func setLowPower(_ on: Bool) {
+        var c = config
+        c.lowPower = PowerRequest(on: on, time: Date().timeIntervalSince1970)
+        config = c
+        // Служба проверяет настройки раз в 5 секунд.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { [weak self] in
+            guard let self else { return }
+            self.refresh()
+            self.message = self.lowPower == on ? nil : .lowPowerFailed
+            self.onChange?()
+        }
+    }
+
+    func refresh() {
+        lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        battery = BatteryState.read()
+        helper = FileManager.default.contents(atPath: Paths.status)
+            .flatMap { try? JSONDecoder().decode(HelperStatus.self, from: $0) }
+    }
+
+    var helperText: String {
+        let s = strings
+        guard let h = helper, Date().timeIntervalSince1970 - h.updated < 60 else {
+            return s.helperSilent
+        }
+        if let code = h.error {
+            switch code {
+            case "denied": return s.error(s.errorDenied)
+            case "unsupported": return s.error(s.errorUnsupported)
+            default: return s.error(code)
+            }
+        }
+        if !config.enabled || config.limit >= 100 { return s.limitOff }
+        if h.mode == "adapter" {
+            return h.holding ? s.holdingOnBattery : s.chargingToAdapter(config.limit)
+        }
+        return h.holding ? s.holding : s.chargingTo(config.limit)
+    }
+}

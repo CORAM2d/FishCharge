@@ -1,0 +1,87 @@
+import Foundation
+import UserNotifications
+
+final class Notifier: NSObject, UNUserNotificationCenterDelegate {
+    private let center = UNUserNotificationCenter.current()
+    private var limitSent = false
+    private var lowSent = false
+    private var halfSent = false
+    private var strings = Strings.en
+    var onEnableLowPower: (() -> Void)?
+    var onOpenQuestion: (() -> Void)?
+
+    func start(denied: @escaping () -> Void) {
+        center.delegate = self
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            if !granted { DispatchQueue.main.async { denied() } }
+        }
+    }
+
+    /// Язык уведомлений и их кнопок.
+    func setStrings(_ s: Strings) {
+        strings = s
+        let yes = UNNotificationAction(identifier: "lpm_yes", title: s.halfYes)
+        let no = UNNotificationAction(identifier: "lpm_no", title: s.no)
+        center.setNotificationCategories([
+            UNNotificationCategory(identifier: "half", actions: [yes, no], intentIdentifiers: [])
+        ])
+    }
+
+    func check(_ b: BatteryState, config: Config, notifyLimit: Bool, notifyLow: Bool, low: Int, adapterHold: Bool, askAtHalf: Bool) {
+        // В режиме адаптера на лимите macOS может считать кабель отключённым.
+        let plugged = b.pluggedIn || adapterHold
+        // Каждое уведомление приходит один раз за цикл.
+        if plugged && b.percent >= config.limit {
+            if !limitSent && notifyLimit {
+                send("limit", strings.limitReached, strings.limitReachedBody(b.percent, config.limit))
+            }
+            limitSent = true
+        } else if !plugged || b.percent <= config.limit - config.resumeGap {
+            limitSent = false
+        }
+
+        // Вопрос задаётся один раз за разряд, когда заряд доходит до 50%.
+        if !b.onAC && !adapterHold && b.percent <= 50 && b.percent > 40 {
+            if !halfSent && askAtHalf && !ProcessInfo.processInfo.isLowPowerModeEnabled {
+                send("half", strings.charge(b.percent), strings.halfBody, category: "half")
+            }
+            halfSent = true
+        } else if b.charging || b.percent > 52 {
+            halfSent = false
+        }
+
+        if !b.onAC && b.percent <= low {
+            if !lowSent && notifyLow {
+                send("low", strings.lowTitle(b.percent), strings.lowBody)
+            }
+            lowSent = true
+        } else if b.charging || b.percent > low + 2 {
+            lowSent = false
+        }
+    }
+
+    private func send(_ id: String, _ title: String, _ body: String, category: String = "") {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        content.categoryIdentifier = category
+        center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler done: @escaping () -> Void) {
+        let action = response.actionIdentifier
+        let category = response.notification.request.content.categoryIdentifier
+        DispatchQueue.main.async {
+            if action == "lpm_yes" { self.onEnableLowPower?() }
+            else if category == "half" && action == UNNotificationDefaultActionIdentifier { self.onOpenQuestion?() }
+            done()
+        }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .sound])
+    }
+}
