@@ -34,6 +34,10 @@
 | <img src="docs/status-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | on | on battery |
 | <img src="docs/status-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
 
+<p align="center">
+  <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-en.png" width="440" alt="FishCharge settings with sample battery data">
+</p>
+
 ## Installation
 
 Terminal is not needed.
@@ -87,6 +91,7 @@ Sources/App/      menu bar app
 Sources/Helper/   service that controls charging
 Sources/Shared/   shared settings and battery reading
 Resources/        icon, Info.plist, service definition
+Tools/            release screenshots and notes
 docs/             images for this page
 build.sh          build FishCharge.app
 install.sh        build and install

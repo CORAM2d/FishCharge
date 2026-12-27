@@ -34,6 +34,10 @@
 | <img src="docs/status-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | включено | от батареи |
 | <img src="docs/status-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
 
+<p align="center">
+  <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-ru.png" width="440" alt="Настройки FishCharge, данные батареи условные">
+</p>
+
 ## Установка
 
 Терминал не нужен.
@@ -87,6 +91,7 @@ Sources/App/      приложение в строке меню
 Sources/Helper/   служба, которая управляет зарядкой
 Sources/Shared/   общие настройки и чтение батареи
 Resources/        иконка, Info.plist, описание службы
+Tools/            скриншоты и описания релизов
 docs/             картинки для этой страницы
 build.sh          сборка FishCharge.app
 install.sh        сборка и установка

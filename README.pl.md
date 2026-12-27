@@ -34,6 +34,10 @@
 | <img src="docs/status-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | włączone | z baterii |
 | <img src="docs/status-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | włączone | ładowarka podłączona |
 
+<p align="center">
+  <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-pl.png" width="440" alt="Ustawienia FishCharge z przykładowymi danymi baterii">
+</p>
+
 ## Instalacja
 
 Terminal nie jest potrzebny.
@@ -87,6 +91,7 @@ Sources/App/      aplikacja na pasku menu
 Sources/Helper/   usługa sterująca ładowaniem
 Sources/Shared/   wspólne ustawienia i odczyt baterii
 Resources/        ikona, Info.plist, opis usługi
+Tools/            zrzuty ekranu i opisy wydań
 docs/             obrazy do tej strony
 build.sh          kompilacja FishCharge.app
 install.sh        kompilacja i instalacja

@@ -1,9 +1,9 @@
 name: Build
 
+# Каждый push собирает программу. Push в main с новой версией в Info.plist сам выпускает релиз.
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -11,28 +11,33 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Check scripts and plists
         run: |
-          for script in *.sh Resources/*.sh; do bash -n "$script"; done
+          for script in *.sh Resources/*.sh Tools/*.sh; do bash -n "$script"; done
           plutil -lint Resources/*.plist
       - name: Build FishCharge.app
         run: |
           bash build.sh build
           VERSION="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
-          ditto -c -k --keepParent build/FishCharge.app "FishCharge-$VERSION.zip"
+          mkdir -p dist
+          ditto -c -k --keepParent build/FishCharge.app "dist/FishCharge-$VERSION.zip"
+      - name: Take screenshots
+        run: bash Tools/screenshots.sh dist
       - uses: actions/upload-artifact@v4
         with:
           name: FishCharge
-          path: FishCharge-*.zip
+          path: dist
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    concurrency: release
     permissions:
       contents: write
     steps:
@@ -40,17 +45,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: FishCharge
+          path: dist
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          PLIST_VERSION="$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
-          [[ "$VERSION" == "$PLIST_VERSION" ]] || { echo "Tag $VERSION does not match version $PLIST_VERSION in Info.plist"; exit 1; }
-          : > notes.md
-          for entry in "English:CHANGELOG.md" "Polski:CHANGELOG.pl.md" "Русский:CHANGELOG.ru.md"; do
-            TEXT="$(awk -v v="$VERSION" '/^## /{on=($2==v); next} on' "${entry#*:}")"
-            [[ -n "$TEXT" ]] || { echo "No $VERSION entry in ${entry#*:}"; exit 1; }
-            printf '### %s\n%s\n\n' "${entry%%:*}" "$TEXT" >> notes.md
-          done
-          gh release create "$GITHUB_REF_NAME" "FishCharge-$VERSION.zip" --title "FishCharge $VERSION" --notes-file notes.md
+          VERSION="$(python3 -c 'import plistlib; print(plistlib.load(open("Resources/Info.plist", "rb"))["CFBundleShortVersionString"])')"
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/v$VERSION")" ]]; then
+            echo "v$VERSION is already released"
+            exit 0
+          fi
+          python3 Tools/release_notes.py "$VERSION" "dist/FishCharge-$VERSION.zip" dist > notes.md
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "FishCharge $VERSION" --notes-file notes.md
