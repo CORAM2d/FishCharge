@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(quitItem)
         statusItem.menu = menu
 
+        notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
+        model.telegram.restore()
         notifier.onEnableLowPower = { [weak self] in self?.model.setLowPower(true) }
         notifier.onOpenQuestion = { [weak self] in self?.askAboutLowPower() }
         model.onInstall = { [weak self] in self?.offerSetup() }
@@ -259,6 +261,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if autostart { model.setAutostart(true) }
             showError(s.removeFailed, details)
         case .done:
+            model.telegram.disconnect()
             NSApp.terminate(nil)
         }
     }
@@ -307,7 +310,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let adapterHold = model.helper?.mode == "adapter" && model.helper?.holding == true
         statusItem.button?.image = statusIcon(IconState(
             percent: b.percent, lowPower: model.lowPower, pluggedIn: b.pluggedIn || adapterHold,
-            showPercent: model.showPercent, classic: model.classicIcon
+            showPercent: model.showPercent, classic: model.classicIcon,
+            onHold: adapterHold || !b.charging, lowBattery: model.systemLowBattery
         ), description: s.charge(b.percent))
         guard Demo.current == nil else { return }
         notifier.check(b, config: model.config, notifyLimit: model.notifyLimit,

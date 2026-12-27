@@ -119,6 +119,17 @@ struct Strings {
     let updateDone: (String) -> String
     let updateFailed: String
     let classicIcon: String
+    let limitIs: (Int) -> String
+    let telegramHint: String
+    let telegramToken: String
+    let telegramConnect: String
+    let telegramChecking: String
+    let telegramWaiting: String
+    let telegramOpen: String
+    let telegramSend: (String) -> String
+    let telegramTest: String
+    let telegramTestText: String
+    let telegramDisconnect: String
 }
 
 extension Strings {
@@ -202,7 +213,18 @@ extension Strings {
         updateReadyBody: "A password is needed. Click to install.",
         updateDone: { "FishCharge updated to version \($0)" },
         updateFailed: "Could not update",
-        classicIcon: "Classic icon without the fish"
+        classicIcon: "Classic icon without the fish",
+        limitIs: { "Charge limit: \($0)%" },
+        telegramHint: "Get a copy of every notification in Telegram through your own bot. Create a bot with @BotFather, paste its token here, click Connect, then press Start in Telegram.",
+        telegramToken: "Bot token",
+        telegramConnect: "Connect",
+        telegramChecking: "Checking the token…",
+        telegramWaiting: "Press Start in Telegram. Waiting for up to 5 minutes…",
+        telegramOpen: "Open Telegram",
+        telegramSend: { "Send notifications through @\($0)" },
+        telegramTest: "Send a Test Message",
+        telegramTestText: "FishCharge is connected. Notifications will arrive here.",
+        telegramDisconnect: "Disconnect"
     )
 
     static let pl = Strings(
@@ -285,7 +307,18 @@ extension Strings {
         updateReadyBody: "Potrzebne jest hasło. Kliknij, aby zainstalować.",
         updateDone: { "FishCharge uaktualniono do wersji \($0)" },
         updateFailed: "Nie udało się uaktualnić",
-        classicIcon: "Klasyczna ikona bez rybki"
+        classicIcon: "Klasyczna ikona bez rybki",
+        limitIs: { "Limit ładowania: \($0)%" },
+        telegramHint: "Otrzymuj kopię każdego powiadomienia w Telegramie przez własnego bota. Utwórz bota w @BotFather, wklej tu jego token, kliknij Połącz, a potem naciśnij Start w Telegramie.",
+        telegramToken: "Token bota",
+        telegramConnect: "Połącz",
+        telegramChecking: "Sprawdzanie tokenu…",
+        telegramWaiting: "Naciśnij Start w Telegramie. Czekam do 5 minut…",
+        telegramOpen: "Otwórz Telegram",
+        telegramSend: { "Wysyłaj powiadomienia przez @\($0)" },
+        telegramTest: "Wyślij wiadomość testową",
+        telegramTestText: "FishCharge jest połączony. Powiadomienia będą przychodzić tutaj.",
+        telegramDisconnect: "Odłącz"
     )
 
     static let es = Strings(
@@ -368,7 +401,18 @@ extension Strings {
         updateReadyBody: "Se necesita una contraseña. Haz clic para instalar.",
         updateDone: { "FishCharge se ha actualizado a la versión \($0)" },
         updateFailed: "No se pudo actualizar",
-        classicIcon: "Icono clásico sin el pez"
+        classicIcon: "Icono clásico sin el pez",
+        limitIs: { "Límite de carga: \($0) %" },
+        telegramHint: "Recibe una copia de cada notificación en Telegram con tu propio bot. Crea un bot con @BotFather, pega aquí su token, haz clic en Conectar y pulsa Iniciar en Telegram.",
+        telegramToken: "Token del bot",
+        telegramConnect: "Conectar",
+        telegramChecking: "Comprobando el token…",
+        telegramWaiting: "Pulsa Iniciar en Telegram. Esperando hasta 5 minutos…",
+        telegramOpen: "Abrir Telegram",
+        telegramSend: { "Enviar notificaciones con @\($0)" },
+        telegramTest: "Enviar un mensaje de prueba",
+        telegramTestText: "FishCharge está conectado. Las notificaciones llegarán aquí.",
+        telegramDisconnect: "Desconectar"
     )
 
     static let ja = Strings(
@@ -451,7 +495,18 @@ extension Strings {
         updateReadyBody: "パスワードが必要です。クリックしてインストールします。",
         updateDone: { "FishChargeをバージョン\($0)にアップデートしました" },
         updateFailed: "アップデートできませんでした",
-        classicIcon: "魚なしのクラシックアイコン"
+        classicIcon: "魚なしのクラシックアイコン",
+        limitIs: { "充電の上限：\($0)%" },
+        telegramHint: "自分のボットを使って、すべての通知のコピーをTelegramで受け取れます。@BotFatherでボットを作成し、トークンをここに貼り付けて「接続」をクリックし、Telegramで「開始」を押してください。",
+        telegramToken: "ボットのトークン",
+        telegramConnect: "接続",
+        telegramChecking: "トークンを確認中…",
+        telegramWaiting: "Telegramで「開始」を押してください。最長5分間待ちます…",
+        telegramOpen: "Telegramを開く",
+        telegramSend: { "@\($0)で通知を送信" },
+        telegramTest: "テストメッセージを送信",
+        telegramTestText: "FishChargeが接続されました。通知はここに届きます。",
+        telegramDisconnect: "接続を解除"
     )
 
     static let ru = Strings(
@@ -534,6 +589,17 @@ extension Strings {
         updateReadyBody: "Нужен пароль. Нажмите, чтобы установить.",
         updateDone: { "FishCharge обновлён до версии \($0)" },
         updateFailed: "Обновить не удалось",
-        classicIcon: "Классический значок без рыбки"
+        classicIcon: "Классический значок без рыбки",
+        limitIs: { "Лимит зарядки: \($0)%" },
+        telegramHint: "Копии всех уведомлений будут приходить в Telegram через вашего собственного бота. Создайте бота в @BotFather, вставьте сюда его токен, нажмите «Подключить», а затем «Запустить» в Telegram.",
+        telegramToken: "Токен бота",
+        telegramConnect: "Подключить",
+        telegramChecking: "Проверяю токен…",
+        telegramWaiting: "Нажмите «Запустить» в Telegram. Жду до 5 минут…",
+        telegramOpen: "Открыть Telegram",
+        telegramSend: { "Отправлять уведомления через @\($0)" },
+        telegramTest: "Отправить проверочное сообщение",
+        telegramTestText: "FishCharge подключён. Уведомления будут приходить сюда.",
+        telegramDisconnect: "Отключить"
     )
 }

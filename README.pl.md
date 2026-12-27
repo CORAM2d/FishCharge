@@ -21,6 +21,7 @@
 
 - **Limit ładowania** od 50 do 100%. Działa także po zamknięciu aplikacji.
 - **Powiadomienia** o osiągnięciu limitu i o spadku baterii do 20%.
+- **Telegram:** kopia każdego powiadomienia przez własnego bota.
 - **Tryb niskiego zużycia energii** można przełączać z menu ikony. Przy 50% baterii FishCharge zapyta, czy go włączyć.
 - **Uaktualnienia z GitHuba:** automatycznie raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach.
 - **Uruchamianie przy logowaniu.**
@@ -34,10 +35,11 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Zielona bateria, czerwona rybka"> | wyłączone | ładowarka podłączona |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | włączone | z baterii |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | włączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna, dowolny tryb | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna, dowolny tryb | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna, wyłączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna, wyłączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z wtyczką"> | klasyczna, wyłączone | ładowarka podłączona, ładowanie zatrzymane |
 
-Klasyczna ikona nie ma rybki i używa kolorów macOS. Włącza się ją w ustawieniach.
+Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Włącza się ją w ustawieniach.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-pl.png" alt="Menu FishCharge z przykładowymi danymi baterii">
@@ -75,6 +77,14 @@ Zainstaluj narzędzia Apple poleceniem `xcode-select --install`, pobierz kod źr
 bash install.sh
 ```
 </details>
+
+## Powiadomienia w Telegramie
+
+1. Otwórz w Telegramie [@BotFather](https://t.me/BotFather), wyślij `/newbot` i skopiuj token bota.
+2. W ustawieniach FishCharge wklej token w sekcji **Telegram** i kliknij **Połącz**.
+3. Telegram otworzy Twojego bota. Naciśnij **Start** w ciągu 5 minut.
+
+Działanie sprawdzisz przyciskiem **Wyślij wiadomość testową**. Token jest przechowywany w pęku kluczy macOS na Twoim Macu. Nikomu go nie podawaj: kto go ma, może sterować botem. Po aktualizacji aplikacji macOS może zapytać o dostęp do pęku kluczy.
 
 ## Jak to działa
 

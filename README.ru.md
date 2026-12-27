@@ -21,6 +21,7 @@
 
 - **Лимит заряда** от 50 до 100%. Действует и при закрытом приложении.
 - **Уведомления**, когда достигнут лимит и когда батарея разрядилась до 20%.
+- **Telegram:** копия каждого уведомления через вашего собственного бота.
 - **Энергосбережение** переключается в меню значка. При 50% заряда FishCharge спросит, не включить ли его.
 - **Обновления с GitHub:** автоматически раз в день или вручную, по кнопке. Режим выбирается в настройках.
 - **Автозапуск** при входе в систему.
@@ -34,10 +35,11 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Зелёная батарея, красная рыбка"> | выключено | подключена зарядка |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | включено | от батареи |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | классический, любой режим | от батареи |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | классический, любой режим | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | классический, выключено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | классический, выключено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Классическая батарея с вилкой"> | классический, выключено | зарядка подключена, но остановлена |
 
-Классический значок без рыбки следует цветам macOS. Он включается в настройках.
+Классический значок без рыбки окрашивается как в macOS: обычно белый или чёрный, жёлтый при энергосбережении, красный, когда macOS сообщает о низком заряде. Он включается в настройках.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-ru.png" alt="Меню FishCharge, данные батареи условные">
@@ -75,6 +77,14 @@
 bash install.sh
 ```
 </details>
+
+## Уведомления в Telegram
+
+1. Откройте в Telegram [@BotFather](https://t.me/BotFather), отправьте `/newbot` и скопируйте токен бота.
+2. В настройках FishCharge вставьте токен в разделе **Telegram** и нажмите **«Подключить»**.
+3. Telegram откроет вашего бота. Нажмите **«Запустить»** в течение 5 минут.
+
+Проверить работу можно кнопкой **«Отправить проверочное сообщение»**. Токен хранится в Связке ключей macOS на вашем Mac. Никому его не передавайте: с ним можно управлять ботом. После обновления программы macOS может спросить доступ к Связке ключей.
 
 ## Как это работает
 

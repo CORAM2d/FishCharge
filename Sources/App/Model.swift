@@ -1,4 +1,5 @@
 import Foundation
+import IOKit.ps
 import ServiceManagement
 
 // Сообщение в настройках. Хранится без текста, чтобы менять язык на лету.
@@ -50,12 +51,19 @@ final class Model: ObservableObject {
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
+    let telegram = TelegramLink()
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
     var onUninstall: (() -> Void)?
     var onCheckUpdates: (() -> Void)?
     var strings: Strings { language.strings }
+
+    /// macOS считает заряд низким. По этому же признаку краснеет штатный значок.
+    var systemLowBattery: Bool {
+        if let demo = Demo.current { return demo.percent <= 10 && !demo.pluggedIn }
+        return battery?.onAC == false && IOPSGetBatteryWarningLevel() != kIOPSLowBatteryWarningNone
+    }
 
     private static func flag(_ key: String) -> Bool {
         UserDefaults.standard.object(forKey: key) as? Bool ?? true
@@ -135,6 +143,8 @@ final class Model: ObservableObject {
             }
         }
         if !config.enabled || config.limit >= 100 { return s.limitOff }
+        // Кабель не подключён, заряжать нечем. На лимите в режиме адаптера macOS тоже может его не видеть.
+        if battery?.pluggedIn == false, !(h.mode == "adapter" && h.holding) { return s.limitIs(config.limit) }
         if h.mode == "adapter" {
             return h.holding ? s.holdingOnBattery : s.chargingToAdapter(config.limit)
         }

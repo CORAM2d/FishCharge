@@ -3,7 +3,9 @@ import AppKit
 // Значок в строке меню. Два вида:
 //   с рыбкой: корпус жёлтый при энергосбережении, иначе зелёный; слева вертикальная рыбка
 //   (красная при подключённой зарядке, чёрная от батареи), правее заряд цифрами;
-//   классический: как у Apple, цвет задаёт macOS, при подключённой зарядке справа от цифр молния.
+//   классический: как у Apple. Обычно белый или чёрный, это решает macOS; жёлтый при энергосбережении,
+//   красный при низком заряде. Справа от цифр молния, пока Mac заряжается, или вилка, если кабель
+//   подключён, а зарядка остановлена.
 // Все размеры измерены по снимкам штатной батареи macOS (2x): корпус 46×24 пикселя,
 // контакт 3×8 через 2 пикселя, цифры на 5 пикселей выше низа корпуса.
 private let iconSize = NSSize(width: 26, height: 12)
@@ -16,6 +18,8 @@ struct IconState {
     var pluggedIn = false
     var showPercent = true
     var classic = false
+    var onHold = false          // кабель подключён, но зарядка не идёт
+    var lowBattery = false      // macOS предупреждает о низком заряде
 }
 
 func statusIcon(_ state: IconState, description: String) -> NSImage {
@@ -24,7 +28,9 @@ func statusIcon(_ state: IconState, description: String) -> NSImage {
         if state.classic { drawClassic(state, context) } else { drawFish(state, context) }
         return true
     }
-    image.isTemplate = state.classic    // белый или чёрный цвет подставит macOS
+    // Белый или чёрный цвет подставит macOS. Цветной значок она не меняет, поэтому рисуем его сами.
+    image.isTemplate = state.classic && !state.lowPower && !state.lowBattery
+    image.cacheMode = .never
     image.accessibilityDescription = description
     return image
 }
@@ -81,18 +87,29 @@ private func drawClassic(_ state: IconState, _ context: CGContext) {
     let bolt = state.pluggedIn
     // Отдельный слой: цифры и молния вырезаются только из батареи, а не из строки меню.
     context.beginTransparencyLayer(auxiliaryInfo: nil)
-    drawBody(state.percent, main: .black, track: NSColor(white: 0, alpha: 0.48), tip: NSColor(white: 0, alpha: 0.57))
+    // Жёлтый важнее красного, как у macOS.
+    let base = state.lowPower || state.lowBattery ? NSColor.labelColor : NSColor.black
+    let main = state.lowPower ? NSColor.systemYellow : state.lowBattery ? NSColor.systemRed : base
+    drawBody(state.percent, main: main, track: base.withAlphaComponent(0.48), tip: base.withAlphaComponent(0.57))
 
     let digits = Digits(state, maxWidth: body.width - 2 * margin - (bolt ? boltWidth + gap : 0))
     let width = digits.width + (bolt ? boltWidth : 0) + (bolt && !digits.isEmpty ? gap : 0)
     let left = body.midX - width / 2 + (bolt ? 0.5 : 0)     // с молнией у Apple всё на пиксель правее
-    context.setBlendMode(.destinationOut)
+    // На жёлтом цифры чёрные, иначе на светлой строке меню их не видно. В остальных случаях они вырезаны.
+    let operation: NSCompositingOperation = state.lowPower ? .sourceOver : .destinationOut
+    context.setBlendMode(state.lowPower ? .normal : .destinationOut)
     context.setFillColor(CGColor(gray: 0, alpha: 0.9))
     digits.draw(x: left, context)
-    if bolt {
+    let x = left + width - boltWidth
+    if bolt, state.onHold, let plug = NSImage(systemSymbolName: "powerplug.portrait.fill", accessibilityDescription: nil)
+        ?? NSImage(systemSymbolName: "powerplug.fill", accessibilityDescription: nil) {
+        let k = min((boltWidth + 0.6) / plug.size.width, 8 / plug.size.height)
+        let size = NSSize(width: plug.size.width * k, height: plug.size.height * k)
+        plug.draw(in: NSRect(x: x + (boltWidth - size.width) / 2, y: body.midY - size.height / 2, width: size.width, height: size.height),
+                  from: .zero, operation: operation, fraction: 0.9)
+    } else if bolt {
         let points: [(CGFloat, CGFloat)] = [(3.55, 7.6), (3.9, 7.35), (2.9, 4.4), (4.55, 4.4), (4.9, 4.0),
                                             (1.5, 0), (1.1, 0.2), (2.05, 3.05), (0.4, 3.05), (0, 3.45)]
-        let x = left + width - boltWidth
         context.addLines(between: points.map { CGPoint(x: x + $0.0, y: 2.3 + $0.1) })
         context.closePath()
         context.fillPath()

@@ -8,6 +8,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private var halfSent = false
     private var strings = Strings.en
     var onEnableLowPower: (() -> Void)?
+    var onCopy: ((String) -> Void)?     // копия текста для Telegram
     var onOpenQuestion: (() -> Void)?
     var onOpenUpdate: (() -> Void)?
 
@@ -44,7 +45,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         // Вопрос задаётся один раз за разряд, когда заряд доходит до 50%.
         if !b.onAC && !adapterHold && b.percent <= 50 && b.percent > 40 {
             if !halfSent && askAtHalf && !ProcessInfo.processInfo.isLowPowerModeEnabled {
-                send("half", strings.charge(b.percent), strings.halfBody, category: "half")
+                send("half", strings.charge(b.percent), strings.halfBody, category: "half", copy: strings.askTitle)
             }
             halfSent = true
         } else if b.charging || b.percent > 52 {
@@ -62,14 +63,16 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func updateReady(_ version: String) {
-        send("update", strings.updateReady(version), strings.updateReadyBody, category: "update")
+        send("update", strings.updateReady(version), strings.updateReadyBody, category: "update", copy: "")
     }
 
     func updateDone(_ version: String) {
         send("updated", strings.updateDone(version), "")
     }
 
-    private func send(_ id: String, _ title: String, _ body: String, category: String = "") {
+    private func send(_ id: String, _ title: String, _ body: String, category: String = "", copy: String? = nil) {
+        // В копии нет призывов нажать на уведомление: в Telegram это не сработает.
+        onCopy?([title, copy ?? body].filter { !$0.isEmpty }.joined(separator: "\n"))
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body

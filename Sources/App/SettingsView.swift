@@ -31,6 +31,7 @@ struct SettingsView: View {
                 Toggle(s.notifyLimit, isOn: $model.notifyLimit)
                 Toggle(s.notifyLow(model.lowLevel), isOn: $model.notifyLow)
             }
+            TelegramSection(link: model.telegram, s: s)
             Section(s.sectionGeneral) {
                 Picker(selection: $model.language) {
                     ForEach(Language.allCases) { Text($0.name).tag($0) }
@@ -66,5 +67,39 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 440)
         .frame(minHeight: 400, idealHeight: 900, maxHeight: .infinity)
+    }
+}
+
+struct TelegramSection: View {
+    @ObservedObject var link: TelegramLink
+    let s: Strings
+    @State private var token = ""
+
+    var body: some View {
+        Section("Telegram") {
+            if let name = link.botName {
+                Toggle(s.telegramSend(name), isOn: $link.enabled)
+                Button(s.telegramTest) { link.send(s.telegramTestText) }.disabled(!link.enabled)
+                Button(s.telegramDisconnect, role: .destructive) { link.disconnect() }
+            } else {
+                Text(s.telegramHint).font(.callout).foregroundStyle(.secondary)
+                SecureField(s.telegramToken, text: $token)
+                Button(s.telegramConnect) {
+                    link.connect(token: token, greeting: s.telegramTestText)
+                    token = ""
+                }.disabled(token.isEmpty)
+            }
+            switch link.status {
+            case .off, .connected:
+                EmptyView()
+            case .checking:
+                Text(s.telegramChecking).font(.callout).foregroundStyle(.secondary)
+            case .waiting(let url):
+                Text(s.telegramWaiting).font(.callout).foregroundStyle(.secondary)
+                Button(s.telegramOpen) { NSWorkspace.shared.open(url) }
+            case .failed(let reason):
+                Text(s.error(reason)).font(.callout).foregroundStyle(.red)
+            }
+        }
     }
 }

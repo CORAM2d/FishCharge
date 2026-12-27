@@ -21,6 +21,7 @@
 
 - **Charge limit** from 50 to 100%. It works even when the app is closed.
 - **Notifications** when the limit is reached and when the battery drops to 20%.
+- **Telegram:** a copy of every notification through your own bot.
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
 - **Updates from GitHub:** automatically once a day or manually, with a button. Choose the mode in settings.
 - **Launch at login.**
@@ -34,10 +35,11 @@
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Green battery, red fish"> | off | charger connected |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | on | on battery |
 | <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic, any mode | on battery |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic, any mode | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic, off | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic, off | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Classic battery with a plug"> | classic, off | charger connected, charging stopped |
 
-The classic icon has no fish and follows the macOS colors. Turn it on in settings.
+The classic icon has no fish and follows macOS: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. Turn it on in settings.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-en.png" alt="FishCharge menu with sample battery data">
@@ -75,6 +77,14 @@ Install Apple’s developer tools with `xcode-select --install`, download the so
 bash install.sh
 ```
 </details>
+
+## Telegram notifications
+
+1. Open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot` and copy the bot token.
+2. In FishCharge settings, paste the token in the **Telegram** section and click **Connect**.
+3. Telegram opens your bot. Press **Start** within 5 minutes.
+
+Use **Send a Test Message** to check it. The token is kept in the macOS Keychain on your Mac. Do not share it: anyone who has it can control the bot. After an app update macOS may ask to allow access to the Keychain.
 
 ## How it works
 
