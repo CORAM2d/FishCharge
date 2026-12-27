@@ -1,6 +1,6 @@
 # What’s new
 
-## 1.7
+## 1.18.1
 - Notifications in Telegram through your own bot, set up in settings. The bot token is kept in the macOS Keychain.
 - The classic icon now follows the macOS colors: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. While the charger is connected but charging is stopped, it shows a plug instead of the bolt.
 - On battery, the menu shows the charge limit instead of “Charging to 80%”.

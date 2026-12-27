@@ -1,6 +1,6 @@
 # Co nowego
 
-## 1.7
+## 1.18.1
 - Powiadomienia w Telegramie przez własnego bota, konfiguracja w ustawieniach. Token bota jest przechowywany w pęku kluczy macOS.
 - Klasyczna ikona ma teraz kolory macOS: zwykle biała lub czarna, żółta w trybie niskiego zużycia energii, czerwona, gdy macOS zgłasza niski poziom baterii. Gdy ładowarka jest podłączona, ale ładowanie jest zatrzymane, zamiast błyskawicy widać wtyczkę.
 - Na baterii menu pokazuje limit ładowania zamiast „Ładowanie do 80%”.
