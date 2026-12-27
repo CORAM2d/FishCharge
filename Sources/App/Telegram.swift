@@ -115,7 +115,6 @@ enum Telegram {
 }
 
 /// Подключение бота и отправка. Все изменения состояния происходят в главном потоке.
-@MainActor
 final class TelegramLink: ObservableObject {
     enum Status {
         case off, checking, connected
@@ -141,7 +140,7 @@ final class TelegramLink: ObservableObject {
         botName = name
         chat = saved
         status = .connected
-        Task {
+        Task { @MainActor in
             let result = await Task.detached { Result { try Telegram.loadToken() } }.value
             switch result {
             case .success(let value): token = value
@@ -155,7 +154,7 @@ final class TelegramLink: ObservableObject {
         connecting?.cancel()
         let candidate = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         status = .checking
-        connecting = Task {
+        connecting = Task { @MainActor in
             do {
                 let name = try await Telegram.botName(token: candidate)
                 let code = UUID().uuidString.replacingOccurrences(of: "-", with: "")
@@ -209,7 +208,7 @@ final class TelegramLink: ObservableObject {
     /// Отправляет в фоне. Если сети нет, пробует ещё дважды.
     func send(_ text: String) {
         guard enabled, let token, let chat else { return }
-        Task {
+        Task { @MainActor in
             for attempt in 0..<3 {
                 do {
                     try await Telegram.send(text, token: token, chat: chat)
