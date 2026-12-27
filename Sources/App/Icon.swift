@@ -85,7 +85,7 @@ private func drawClassic(_ state: IconState, _ context: CGContext) {
 
     let digits = Digits(state, maxWidth: body.width - 2 * margin - (bolt ? boltWidth + gap : 0))
     let width = digits.width + (bolt ? boltWidth : 0) + (bolt && !digits.isEmpty ? gap : 0)
-    let left = body.midX - width / 2
+    let left = body.midX - width / 2 + (bolt ? 0.5 : 0)     // с молнией у Apple всё на пиксель правее
     context.setBlendMode(.destinationOut)
     context.setFillColor(CGColor(gray: 0, alpha: 0.9))
     digits.draw(x: left, context)
