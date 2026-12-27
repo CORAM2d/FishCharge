@@ -43,6 +43,7 @@ final class Model: ObservableObject {
     @Published var updateStatus = UpdateStatus.idle
     @Published var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published var showPercent = Model.flag("showPercent") { didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent"); onChange?() } }
+    @Published var classicIcon = Demo.current?.classic ?? UserDefaults.standard.bool(forKey: "classicIcon") { didSet { UserDefaults.standard.set(classicIcon, forKey: "classicIcon"); onChange?() } }
     @Published var autostart = SMAppService.mainApp.status == .enabled
     @Published var message: Message?
     @Published var battery: BatteryState?

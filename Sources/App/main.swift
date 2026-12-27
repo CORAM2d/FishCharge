@@ -298,16 +298,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         powerItem.state = model.lowPower ? .on : .off
         guard let b = model.battery else {
             infoItem.title = s.noBattery
-            statusItem.button?.image = statusIcon(percent: nil, lowPower: model.lowPower, pluggedIn: false,
-                                                  showPercent: false, description: s.noBattery)
+            statusItem.button?.image = statusIcon(IconState(lowPower: model.lowPower, classic: model.classicIcon),
+                                                  description: s.noBattery)
             return
         }
         infoItem.title = "\(s.charge(b.percent)) · \(b.pluggedIn ? s.cableConnected : s.onBattery)"
         // В режиме адаптера на лимите macOS может считать кабель отключённым.
         let adapterHold = model.helper?.mode == "adapter" && model.helper?.holding == true
-        statusItem.button?.image = statusIcon(percent: b.percent, lowPower: model.lowPower,
-                                              pluggedIn: b.pluggedIn || adapterHold, showPercent: model.showPercent,
-                                              description: s.charge(b.percent))
+        statusItem.button?.image = statusIcon(IconState(
+            percent: b.percent, lowPower: model.lowPower, pluggedIn: b.pluggedIn || adapterHold,
+            showPercent: model.showPercent, classic: model.classicIcon
+        ), description: s.charge(b.percent))
         guard Demo.current == nil else { return }
         notifier.check(b, config: model.config, notifyLimit: model.notifyLimit,
                        notifyLow: model.notifyLow, low: model.lowLevel,

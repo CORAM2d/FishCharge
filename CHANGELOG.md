@@ -3,6 +3,8 @@
 ## 1.6
 - Updates from GitHub: automatically once a day, or manually with a button. Choose the mode in settings. The downloaded archive is verified before installation, and the password is needed only when the charging service has changed.
 - “Settings…” is now at the bottom of the icon menu, right above “Quit”.
+- Classic icon without the fish, a switch in settings: digits only on battery, digits and a bolt when the charger is connected, colors as in macOS.
+- The digits now sit on the same pixel line as on the macOS battery and have the same weight; the empty part of the battery is brighter.
 - Not yet confirmed on a real MacBook: an update from one version to the next.
 
 ## 1.5

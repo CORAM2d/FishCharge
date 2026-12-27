@@ -40,6 +40,7 @@ struct SettingsView: View {
                 Toggle(s.openAtLogin,
                        isOn: Binding(get: { model.autostart }, set: { model.setAutostart($0) }))
                 Toggle(s.showCharge, isOn: $model.showPercent)
+                Toggle(s.classicIcon, isOn: $model.classicIcon)
                 LabeledContent(s.version, value: Updater.currentVersion)
             }
             Section(s.sectionUpdates) {

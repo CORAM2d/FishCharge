@@ -118,6 +118,7 @@ struct Strings {
     let updateReadyBody: String
     let updateDone: (String) -> String
     let updateFailed: String
+    let classicIcon: String
 }
 
 extension Strings {
@@ -200,7 +201,8 @@ extension Strings {
         updateReady: { "Version \($0) is ready to install" },
         updateReadyBody: "A password is needed. Click to install.",
         updateDone: { "FishCharge updated to version \($0)" },
-        updateFailed: "Could not update"
+        updateFailed: "Could not update",
+        classicIcon: "Classic icon without the fish"
     )
 
     static let pl = Strings(
@@ -282,7 +284,8 @@ extension Strings {
         updateReady: { "Wersja \($0) jest gotowa do instalacji" },
         updateReadyBody: "Potrzebne jest hasło. Kliknij, aby zainstalować.",
         updateDone: { "FishCharge uaktualniono do wersji \($0)" },
-        updateFailed: "Nie udało się uaktualnić"
+        updateFailed: "Nie udało się uaktualnić",
+        classicIcon: "Klasyczna ikona bez rybki"
     )
 
     static let es = Strings(
@@ -364,7 +367,8 @@ extension Strings {
         updateReady: { "La versión \($0) está lista para instalarse" },
         updateReadyBody: "Se necesita una contraseña. Haz clic para instalar.",
         updateDone: { "FishCharge se ha actualizado a la versión \($0)" },
-        updateFailed: "No se pudo actualizar"
+        updateFailed: "No se pudo actualizar",
+        classicIcon: "Icono clásico sin el pez"
     )
 
     static let ja = Strings(
@@ -446,7 +450,8 @@ extension Strings {
         updateReady: { "バージョン\($0)をインストールできます" },
         updateReadyBody: "パスワードが必要です。クリックしてインストールします。",
         updateDone: { "FishChargeをバージョン\($0)にアップデートしました" },
-        updateFailed: "アップデートできませんでした"
+        updateFailed: "アップデートできませんでした",
+        classicIcon: "魚なしのクラシックアイコン"
     )
 
     static let ru = Strings(
@@ -528,6 +533,7 @@ extension Strings {
         updateReady: { "Версия \($0) готова к установке" },
         updateReadyBody: "Нужен пароль. Нажмите, чтобы установить.",
         updateDone: { "FishCharge обновлён до версии \($0)" },
-        updateFailed: "Обновить не удалось"
+        updateFailed: "Обновить не удалось",
+        classicIcon: "Классический значок без рыбки"
     )
 }
