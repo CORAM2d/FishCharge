@@ -28,9 +28,12 @@ final class Model: ObservableObject {
     @Published var message: Message?
     @Published var battery: BatteryState?
     @Published var helper: HelperStatus?
+    @Published var setupNeeded = Installer.isNeeded
 
     let lowLevel = 20
     var onChange: (() -> Void)?
+    var onInstall: (() -> Void)?
+    var onUninstall: (() -> Void)?
     var strings: Strings { language.strings }
 
     private static func flag(_ key: String) -> Bool {
@@ -79,11 +82,14 @@ final class Model: ObservableObject {
             .flatMap { try? JSONDecoder().decode(HelperStatus.self, from: $0) }
     }
 
+    var serviceAlive: Bool {
+        guard let h = helper else { return false }
+        return Date().timeIntervalSince1970 - h.updated < 60
+    }
+
     var helperText: String {
         let s = strings
-        guard let h = helper, Date().timeIntervalSince1970 - h.updated < 60 else {
-            return s.helperSilent
-        }
+        guard serviceAlive, let h = helper else { return s.helperSilent }
         if let code = h.error {
             switch code {
             case "denied": return s.error(s.errorDenied)

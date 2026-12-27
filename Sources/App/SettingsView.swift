@@ -47,6 +47,10 @@ struct SettingsView: View {
             if let message = model.message {
                 Text(message.text(s)).foregroundStyle(.red)
             }
+            Section(s.sectionService) {
+                Button(s.setupItem) { model.onInstall?() }
+                Button(s.removeItem, role: .destructive) { model.onUninstall?() }
+            }
         }
         .formStyle(.grouped)
         .frame(width: 440, height: 680)

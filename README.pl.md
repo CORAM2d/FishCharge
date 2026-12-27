@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CORAM2d/FishCharge/archive/refs/heads/main.zip"><b>Pobierz</b></a> ·
+  <a href="../../releases/latest"><b>Pobierz</b></a> ·
   <a href="#instalacja">Instalacja</a> ·
   <a href="CHANGELOG.pl.md">Co nowego</a>
 </p>
@@ -36,25 +36,32 @@
 
 ## Instalacja
 
-Aplikacja jest kompilowana z kodu źródłowego bezpośrednio na Twoim Macu.
+Terminal nie jest potrzebny.
 
-1. Zainstaluj narzędzia programistyczne Apple (tylko raz):
-   ```bash
-   xcode-select --install
-   ```
-2. Pobierz [archiwum z kodem](https://github.com/CORAM2d/FishCharge/archive/refs/heads/main.zip) i rozpakuj do folderu Pobrane rzeczy (`Downloads`). Powstanie folder `FishCharge-main`.
-3. Uruchom instalator w Terminalu, wpisz hasło administratora i zezwól na powiadomienia:
-   ```bash
-   bash ~/Downloads/FishCharge-main/install.sh
-   ```
-4. W ustawieniach FishCharge włącz uruchamianie przy logowaniu.
-5. W ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
+1. Pobierz `FishCharge-….zip` z sekcji [Releases](../../releases/latest) i kliknij dwukrotnie, aby rozpakować.
+2. Otwórz `FishCharge.app`.
+3. Za pierwszym razem macOS zablokuje aplikację, ponieważ nie jest podpisana płatnym certyfikatem Apple Developer. Kliknij **Gotowe**, a nie przycisk przenoszenia do Kosza.
+4. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**. Wpisz hasło i potwierdź. Przycisk jest widoczny przez około godzinę od próby otwarcia aplikacji.
+5. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania i uruchomi się ponownie. Następnie zezwól na powiadomienia.
+6. W ustawieniach FishCharge włącz uruchamianie przy logowaniu, a w ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
 
-**Aktualizacja:** usuń stary folder `FishCharge-main` z pobranych rzeczy, rozpakuj nowe archiwum i powtórz krok 3.
+Kroki 3 i 4 są zgodne z [instrukcją Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Rób tak tylko z aplikacjami, którym ufasz: cały kod źródłowy FishCharge jest w tym repozytorium.
+
+**Aktualizacja:** zamknij FishCharge, pobierz i otwórz nową wersję, a następnie kliknij **Zainstaluj**. macOS może ponownie wymagać kroków 3 i 4.
 
 **Sprawdzenie:** ustaw limit nieco poniżej bieżącego poziomu baterii i podłącz kabel. W menu powinna pojawić się informacja o zatrzymaniu ładowania.
 
-**Odinstalowanie:** wyłącz uruchamianie przy logowaniu w ustawieniach FishCharge, a następnie wykonaj `bash ~/Downloads/FishCharge-main/uninstall.sh`.
+**Odinstalowanie:** wybierz w ustawieniach **Odinstaluj FishCharge…**. Usunie to usługę i aplikację.
+
+<details>
+<summary><b>Kompilacja z kodu źródłowego</b></summary>
+
+Zainstaluj narzędzia Apple poleceniem `xcode-select --install`, pobierz kod źródłowy i uruchom w jego folderze:
+
+```bash
+bash install.sh
+```
+</details>
 
 ## Jak to działa
 
@@ -71,7 +78,7 @@ Usługa z uprawnieniami root co 5 sekund sprawdza poziom baterii i steruje kontr
 
 ## Rozwiązywanie problemów
 
-Sprawdź dziennik usługi: `/var/log/fishcharge.log`. Następnie utwórz [zgłoszenie](../../issues) i podaj model Maca, wersję macOS oraz komunikaty z Terminala.
+Sprawdź dziennik usługi: `/var/log/fishcharge.log`. Jeśli nie pomoże **Zainstaluj lub napraw…** w ustawieniach, utwórz [zgłoszenie](../../issues) i podaj model Maca i wersję macOS.
 
 ## Struktura projektu
 

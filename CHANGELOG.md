@@ -1,5 +1,9 @@
 # What’s new
 
+## 1.5
+- Installation without Terminal: the app installs and updates its charging service itself, and macOS asks for the password in its own window.
+- Uninstall from settings.
+
 ## 1.4
 - The menu bar icon now matches the size, corners and font of the macOS battery and has no outline. The fish and the digits are centered.
 

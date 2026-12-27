@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/CORAM2d/FishCharge/archive/refs/heads/main.zip"><b>Download</b></a> ·
+  <a href="../../releases/latest"><b>Download</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="CHANGELOG.md">What’s new</a>
 </p>
@@ -36,25 +36,32 @@
 
 ## Installation
 
-The app is compiled from source on your own Mac.
+Terminal is not needed.
 
-1. Install Apple’s developer tools (only once):
-   ```bash
-   xcode-select --install
-   ```
-2. Download the [source archive](https://github.com/CORAM2d/FishCharge/archive/refs/heads/main.zip) and unzip it into Downloads. You get a `FishCharge-main` folder.
-3. Run the installer in Terminal, enter your administrator password and allow notifications:
-   ```bash
-   bash ~/Downloads/FishCharge-main/install.sh
-   ```
-4. Turn on launch at login in FishCharge settings.
-5. In macOS battery settings, set the built-in charge limit to 100% so the two limits don’t conflict.
+1. Download `FishCharge-….zip` from [Releases](../../releases/latest) and double-click it to unzip.
+2. Open `FishCharge.app`.
+3. The first time, macOS will block the app because it is not signed with a paid Apple Developer certificate. Click **Done**, not “Move to Trash”.
+4. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Enter your password and confirm. The button is shown for about an hour after you try to open the app.
+5. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service and restarts. Then allow notifications.
+6. Turn on launch at login in FishCharge settings, and set the built-in limit in macOS battery settings to 100% so the two limits don’t conflict.
 
-**Update:** delete the old `FishCharge-main` folder from Downloads, unzip the new archive and repeat step 3.
+Steps 3 and 4 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
+
+**Update:** quit FishCharge, then download and open the new version and click **Install**. macOS may ask for steps 3 and 4 again.
 
 **Check:** set the limit slightly below the current charge and plug in the cable. The menu should say that charging has stopped.
 
-**Uninstall:** turn off launch at login in FishCharge settings, then run `bash ~/Downloads/FishCharge-main/uninstall.sh`.
+**Uninstall:** choose **Uninstall FishCharge…** in settings. It removes both the service and the app.
+
+<details>
+<summary><b>Build from source</b></summary>
+
+Install Apple’s developer tools with `xcode-select --install`, download the source code and run in its folder:
+
+```bash
+bash install.sh
+```
+</details>
 
 ## How it works
 
@@ -71,7 +78,7 @@ A helper service running as root checks the charge every 5 seconds and controls 
 
 ## Troubleshooting
 
-Check the service log at `/var/log/fishcharge.log`. Then open an [issue](../../issues) with your Mac model, macOS version and the Terminal output.
+Check the service log at `/var/log/fishcharge.log`. Then if **Install or Repair…** in settings does not help, open an [issue](../../issues) with your Mac model and macOS version.
 
 ## Project structure
 
@@ -81,7 +88,7 @@ Sources/Helper/   service that controls charging
 Sources/Shared/   shared settings and battery reading
 Resources/        icon, Info.plist, service definition
 docs/             images for this page
-build.sh          builds FishCharge.app
+build.sh          build FishCharge.app
 install.sh        build and install
 uninstall.sh      uninstall
 ```

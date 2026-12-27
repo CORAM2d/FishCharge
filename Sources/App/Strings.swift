@@ -85,6 +85,21 @@ struct Strings {
     let openAtLogin: String
     let showCharge: String
     let version: String
+    let setupTitle: (String) -> String
+    let setupBody: String
+    let setupInstall: String
+    let later: String
+    let setupPrompt: String
+    let setupFailed: String
+    let sectionService: String
+    let setupItem: String
+    let removeItem: String
+    let removeTitle: String
+    let removeBody: String
+    let removeConfirm: String
+    let removePrompt: String
+    let removeFailed: String
+    let cancel: String
 }
 
 extension Strings {
@@ -107,7 +122,7 @@ extension Strings {
         holding: "Charging stopped at the limit",
         chargingTo: { "Charging to \($0)%" },
         chargingToAdapter: { "Charging to \($0)% (adapter mode)" },
-        saveFailed: "Could not save the settings. Run install.sh again.",
+        saveFailed: "Could not save the settings. Choose Install or Repair below.",
         autostartFailed: { "Open at login: \($0)" },
         lowPowerFailed: "Could not switch Low Power Mode.",
         allowNotifications: "Allow notifications: System Settings → Notifications → FishCharge.",
@@ -134,7 +149,22 @@ extension Strings {
         language: "Language",
         openAtLogin: "Open at login",
         showCharge: "Show charge level on the icon",
-        version: "Version"
+        version: "Version",
+        setupTitle: { "Install FishCharge \($0)?" },
+        setupBody: "FishCharge will be copied to Applications, and the service that controls charging will be installed or updated. macOS will ask for an administrator password.",
+        setupInstall: "Install",
+        later: "Later",
+        setupPrompt: "FishCharge wants to install the charging service.",
+        setupFailed: "Installation failed",
+        sectionService: "Charging Service",
+        setupItem: "Install or Repair…",
+        removeItem: "Uninstall FishCharge…",
+        removeTitle: "Uninstall FishCharge?",
+        removeBody: "The app, the charging service and the charge limit will be removed. Your Mac will charge as usual.",
+        removeConfirm: "Uninstall",
+        removePrompt: "FishCharge wants to remove the charging service.",
+        removeFailed: "Could not uninstall",
+        cancel: "Cancel"
     )
 
     static let pl = Strings(
@@ -156,7 +186,7 @@ extension Strings {
         holding: "Ładowanie zatrzymane na limicie",
         chargingTo: { "Ładowanie do \($0)%" },
         chargingToAdapter: { "Ładowanie do \($0)% (tryb zasilacza)" },
-        saveFailed: "Nie udało się zapisać ustawień. Uruchom ponownie install.sh.",
+        saveFailed: "Nie udało się zapisać ustawień. Wybierz poniżej „Zainstaluj lub napraw”.",
         autostartFailed: { "Otwieranie podczas logowania: \($0)" },
         lowPowerFailed: "Nie udało się przełączyć trybu niskiego zużycia energii.",
         allowNotifications: "Zezwól na powiadomienia: Ustawienia systemowe → Powiadomienia → FishCharge.",
@@ -183,7 +213,22 @@ extension Strings {
         language: "Język",
         openAtLogin: "Otwieraj podczas logowania",
         showCharge: "Pokazuj poziom naładowania na ikonie",
-        version: "Wersja"
+        version: "Wersja",
+        setupTitle: { "Zainstalować FishCharge \($0)?" },
+        setupBody: "FishCharge zostanie skopiowany do folderu Aplikacje, a usługa sterująca ładowaniem zostanie zainstalowana lub zaktualizowana. macOS poprosi o hasło administratora.",
+        setupInstall: "Zainstaluj",
+        later: "Później",
+        setupPrompt: "FishCharge chce zainstalować usługę ładowania.",
+        setupFailed: "Instalacja nie powiodła się",
+        sectionService: "Usługa ładowania",
+        setupItem: "Zainstaluj lub napraw…",
+        removeItem: "Odinstaluj FishCharge…",
+        removeTitle: "Odinstalować FishCharge?",
+        removeBody: "Aplikacja, usługa ładowania i limit zostaną usunięte. Mac będzie ładować się jak zwykle.",
+        removeConfirm: "Odinstaluj",
+        removePrompt: "FishCharge chce usunąć usługę ładowania.",
+        removeFailed: "Nie udało się odinstalować",
+        cancel: "Anuluj"
     )
 
     static let es = Strings(
@@ -205,7 +250,7 @@ extension Strings {
         holding: "Carga detenida en el límite",
         chargingTo: { "Cargando hasta el \($0) %" },
         chargingToAdapter: { "Cargando hasta el \($0) % (modo adaptador)" },
-        saveFailed: "No se pudieron guardar los ajustes. Vuelve a ejecutar install.sh.",
+        saveFailed: "No se pudieron guardar los ajustes. Elige «Instalar o reparar» más abajo.",
         autostartFailed: { "Abrir al iniciar sesión: \($0)" },
         lowPowerFailed: "No se pudo cambiar el modo de bajo consumo.",
         allowNotifications: "Permite las notificaciones: Ajustes del Sistema → Notificaciones → FishCharge.",
@@ -232,7 +277,22 @@ extension Strings {
         language: "Idioma",
         openAtLogin: "Abrir al iniciar sesión",
         showCharge: "Mostrar el nivel de carga en el icono",
-        version: "Versión"
+        version: "Versión",
+        setupTitle: { "¿Instalar FishCharge \($0)?" },
+        setupBody: "FishCharge se copiará en Aplicaciones y se instalará o actualizará el servicio que controla la carga. macOS pedirá una contraseña de administrador.",
+        setupInstall: "Instalar",
+        later: "Más tarde",
+        setupPrompt: "FishCharge quiere instalar el servicio de carga.",
+        setupFailed: "No se pudo instalar",
+        sectionService: "Servicio de carga",
+        setupItem: "Instalar o reparar…",
+        removeItem: "Desinstalar FishCharge…",
+        removeTitle: "¿Desinstalar FishCharge?",
+        removeBody: "Se eliminarán la app, el servicio de carga y el límite. El Mac se cargará como siempre.",
+        removeConfirm: "Desinstalar",
+        removePrompt: "FishCharge quiere eliminar el servicio de carga.",
+        removeFailed: "No se pudo desinstalar",
+        cancel: "Cancelar"
     )
 
     static let ja = Strings(
@@ -254,7 +314,7 @@ extension Strings {
         holding: "上限で充電を停止しました",
         chargingTo: { "\($0)%まで充電します" },
         chargingToAdapter: { "\($0)%まで充電します（アダプタモード）" },
-        saveFailed: "設定を保存できませんでした。install.shをもう一度実行してください。",
+        saveFailed: "設定を保存できませんでした。下の「インストールまたは修復」を選んでください。",
         autostartFailed: { "ログイン時に開く：\($0)" },
         lowPowerFailed: "低電力モードを切り替えられませんでした。",
         allowNotifications: "通知を許可してください：システム設定 → 通知 → FishCharge",
@@ -281,7 +341,22 @@ extension Strings {
         language: "言語",
         openAtLogin: "ログイン時に開く",
         showCharge: "アイコンに充電残量を表示",
-        version: "バージョン"
+        version: "バージョン",
+        setupTitle: { "FishCharge \($0)をインストールしますか？" },
+        setupBody: "FishChargeを「アプリケーション」にコピーし、充電を制御するサービスをインストールまたは更新します。macOSが管理者のパスワードを求めます。",
+        setupInstall: "インストール",
+        later: "あとで",
+        setupPrompt: "FishChargeが充電サービスをインストールしようとしています。",
+        setupFailed: "インストールできませんでした",
+        sectionService: "充電サービス",
+        setupItem: "インストールまたは修復…",
+        removeItem: "FishChargeをアンインストール…",
+        removeTitle: "FishChargeをアンインストールしますか？",
+        removeBody: "アプリ、充電サービス、上限の設定が削除されます。Macは通常どおり充電されます。",
+        removeConfirm: "アンインストール",
+        removePrompt: "FishChargeが充電サービスを削除しようとしています。",
+        removeFailed: "アンインストールできませんでした",
+        cancel: "キャンセル"
     )
 
     static let ru = Strings(
@@ -303,7 +378,7 @@ extension Strings {
         holding: "Зарядка остановлена на лимите",
         chargingTo: { "Заряжаю до \($0)%" },
         chargingToAdapter: { "Заряжаю до \($0)% (режим адаптера)" },
-        saveFailed: "Не удалось сохранить настройки. Запустите install.sh ещё раз.",
+        saveFailed: "Не удалось сохранить настройки. Нажмите ниже «Установить или восстановить».",
         autostartFailed: { "Автозапуск: \($0)" },
         lowPowerFailed: "Не удалось переключить энергосбережение.",
         allowNotifications: "Разрешите уведомления: Системные настройки → Уведомления → FishCharge.",
@@ -330,6 +405,21 @@ extension Strings {
         language: "Язык",
         openAtLogin: "Запускать при входе в систему",
         showCharge: "Показывать заряд цифрами на значке",
-        version: "Версия"
+        version: "Версия",
+        setupTitle: { "Установить FishCharge \($0)?" },
+        setupBody: "Программа скопируется в папку «Программы», а служба, которая управляет зарядкой, установится или обновится. macOS попросит пароль администратора.",
+        setupInstall: "Установить",
+        later: "Позже",
+        setupPrompt: "FishCharge хочет установить службу зарядки.",
+        setupFailed: "Установка не удалась",
+        sectionService: "Служба зарядки",
+        setupItem: "Установить или восстановить…",
+        removeItem: "Удалить FishCharge…",
+        removeTitle: "Удалить FishCharge?",
+        removeBody: "Программа, служба зарядки и лимит будут удалены. Mac снова будет заряжаться как обычно.",
+        removeConfirm: "Удалить",
+        removePrompt: "FishCharge хочет удалить службу зарядки.",
+        removeFailed: "Удалить не удалось",
+        cancel: "Отмена"
     )
 }

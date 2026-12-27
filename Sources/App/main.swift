@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let limitItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let settingsItem = NSMenuItem(title: "", action: #selector(AppDelegate.openSettings), keyEquivalent: ",")
     let systemBatteryItem = NSMenuItem(title: "", action: #selector(AppDelegate.openSystemBattery), keyEquivalent: "")
+    let setupItem = NSMenuItem(title: "", action: #selector(AppDelegate.offerSetup), keyEquivalent: "")
     let quitItem = NSMenuItem(title: "", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     var shownLanguage: Language?
     let powerItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -25,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(infoItem)
         menu.addItem(stateItem)
+        setupItem.target = self
+        menu.addItem(setupItem)
         menu.addItem(.separator())
 
         for value in [60, 70, 80, 85, 90, 100] {
@@ -50,6 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         notifier.onEnableLowPower = { [weak self] in self?.model.setLowPower(true) }
         notifier.onOpenQuestion = { [weak self] in self?.askAboutLowPower() }
+        model.onInstall = { [weak self] in self?.offerSetup() }
+        model.onUninstall = { [weak self] in self?.offerUninstall() }
         notifier.start { [weak self] in
             self?.model.message = .allowNotifications
         }
@@ -66,6 +71,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         RunLoop.main.add(t, forMode: .common)
         timer = t
         refresh()
+
+        if model.setupNeeded {
+            DispatchQueue.main.async { [weak self] in self?.offerSetup() }
+        }
+    }
+
+    // Установка и обновление. Окно с паролем показывает macOS.
+    @objc func offerSetup() {
+        let s = model.strings
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        let alert = NSAlert()
+        alert.messageText = s.setupTitle(version)
+        alert.informativeText = s.setupBody
+        alert.addButton(withTitle: s.setupInstall)
+        alert.addButton(withTitle: s.later)
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        switch Installer.install(prompt: s.setupPrompt) {
+        case .cancelled:
+            break
+        case .failed(let details):
+            showError(s.setupFailed, details)
+        case .done:
+            if Bundle.main.bundlePath != Installer.appPath {
+                Installer.relaunchInstalledCopy()
+                return
+            }
+            model.message = nil
+        }
+        model.setupNeeded = Installer.isNeeded
+        refresh()
+    }
+
+    func offerUninstall() {
+        let s = model.strings
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = s.removeTitle
+        alert.informativeText = s.removeBody
+        alert.addButton(withTitle: s.removeConfirm)
+        alert.addButton(withTitle: s.cancel)
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        // Автозапуск снимается, пока программа ещё на месте. Если удаление не состоялось, возвращаем его.
+        let autostart = model.autostart
+        if autostart { model.setAutostart(false) }
+        switch Installer.uninstall(prompt: s.removePrompt) {
+        case .cancelled:
+            if autostart { model.setAutostart(true) }
+        case .failed(let details):
+            if autostart { model.setAutostart(true) }
+            showError(s.removeFailed, details)
+        case .done:
+            NSApp.terminate(nil)
+        }
+    }
+
+    func showError(_ title: String, _ details: String) {
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = title
+        alert.informativeText = String(details.suffix(1500))
+        alert.runModal()
     }
 
     func applyLanguage() {
@@ -73,6 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shownLanguage = model.language
         let s = model.strings
         limitItem.title = s.chargeLimit
+        setupItem.title = s.setupItem
         powerItem.title = s.lowPowerMode
         settingsItem.title = s.settings
         systemBatteryItem.title = s.systemBattery
@@ -88,6 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             item.state = model.config.enabled && item.tag == model.config.limit ? .on : .off
         }
         stateItem.title = model.helperText
+        setupItem.isHidden = !model.setupNeeded && model.serviceAlive
         powerItem.state = model.lowPower ? .on : .off
         guard let b = model.battery else {
             infoItem.title = s.noBattery
