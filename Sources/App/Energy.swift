@@ -39,7 +39,8 @@ final class PowerSensor {
     /// Ключ PSTR: общая мощность системы, число float.
     private func systemPower() -> Double? {
         guard let bytes = smc?.read("PSTR"), bytes.count == 4 else { return nil }
-        let bits = bytes.enumerated().reduce(UInt32(0)) { $0 | UInt32($1.element) << UInt32(8 * $1.offset) }
+        var bits: UInt32 = 0
+        for byte in bytes.reversed() { bits = bits << 8 | UInt32(byte) }    // младший байт первый
         return Double(Float(bitPattern: bits))
     }
 
