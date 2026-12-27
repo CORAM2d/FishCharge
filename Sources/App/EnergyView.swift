@@ -26,7 +26,7 @@ struct EnergySection: View {
             if !meter.available {
                 Text(s.energyUnavailable).font(.callout).foregroundStyle(.red)
             }
-            Text([s.energyHint, meter.sinceText(language)].compactMap { $0 }.joined(separator: " "))
+            Text([s.energyHint, meter.sinceText(language)].compactMap { $0 }.joined(separator: "\n"))
                 .font(.callout).foregroundStyle(.secondary)
         }
     }
@@ -39,7 +39,7 @@ struct EnergyCalendar: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            RangeCalendar(period: $meter.period, language: language)
+            RangeCalendar(period: $meter.period, language: language).fixedSize()
             Text(language.strings.energyCalendarHint)
                 .font(.callout).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
