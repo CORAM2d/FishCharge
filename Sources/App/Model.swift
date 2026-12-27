@@ -51,12 +51,8 @@ final class Model: ObservableObject {
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
-<<<<<<< HEAD
-    let telegram: TelegramLink
-    let energy = EnergyMeter()
-=======
     let telegram = TelegramLink()
->>>>>>> app-1.7
+    let energy = EnergyMeter()
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
