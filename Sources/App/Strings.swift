@@ -119,6 +119,7 @@ struct Strings {
     let updateDone: (String) -> String
     let updateFailed: String
     let classicIcon: String
+    let limitIs: (Int) -> String
 }
 
 extension Strings {
@@ -202,7 +203,8 @@ extension Strings {
         updateReadyBody: "A password is needed. Click to install.",
         updateDone: { "FishCharge updated to version \($0)" },
         updateFailed: "Could not update",
-        classicIcon: "Classic icon without the fish"
+        classicIcon: "Classic icon without the fish",
+        limitIs: { "Charge limit: \($0)%" }
     )
 
     static let pl = Strings(
@@ -285,7 +287,8 @@ extension Strings {
         updateReadyBody: "Potrzebne jest hasło. Kliknij, aby zainstalować.",
         updateDone: { "FishCharge uaktualniono do wersji \($0)" },
         updateFailed: "Nie udało się uaktualnić",
-        classicIcon: "Klasyczna ikona bez rybki"
+        classicIcon: "Klasyczna ikona bez rybki",
+        limitIs: { "Limit ładowania: \($0)%" }
     )
 
     static let es = Strings(
@@ -368,7 +371,8 @@ extension Strings {
         updateReadyBody: "Se necesita una contraseña. Haz clic para instalar.",
         updateDone: { "FishCharge se ha actualizado a la versión \($0)" },
         updateFailed: "No se pudo actualizar",
-        classicIcon: "Icono clásico sin el pez"
+        classicIcon: "Icono clásico sin el pez",
+        limitIs: { "Límite de carga: \($0) %" }
     )
 
     static let ja = Strings(
@@ -451,7 +455,8 @@ extension Strings {
         updateReadyBody: "パスワードが必要です。クリックしてインストールします。",
         updateDone: { "FishChargeをバージョン\($0)にアップデートしました" },
         updateFailed: "アップデートできませんでした",
-        classicIcon: "魚なしのクラシックアイコン"
+        classicIcon: "魚なしのクラシックアイコン",
+        limitIs: { "充電の上限：\($0)%" }
     )
 
     static let ru = Strings(
@@ -534,6 +539,7 @@ extension Strings {
         updateReadyBody: "Нужен пароль. Нажмите, чтобы установить.",
         updateDone: { "FishCharge обновлён до версии \($0)" },
         updateFailed: "Обновить не удалось",
-        classicIcon: "Классический значок без рыбки"
+        classicIcon: "Классический значок без рыбки",
+        limitIs: { "Лимит зарядки: \($0)%" }
     )
 }

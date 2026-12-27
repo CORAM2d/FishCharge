@@ -135,6 +135,8 @@ final class Model: ObservableObject {
             }
         }
         if !config.enabled || config.limit >= 100 { return s.limitOff }
+        // Кабель не подключён, заряжать нечем. На лимите в режиме адаптера macOS тоже может его не видеть.
+        if battery?.pluggedIn == false, !(h.mode == "adapter" && h.holding) { return s.limitIs(config.limit) }
         if h.mode == "adapter" {
             return h.holding ? s.holdingOnBattery : s.chargingToAdapter(config.limit)
         }
