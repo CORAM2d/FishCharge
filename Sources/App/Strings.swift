@@ -100,6 +100,24 @@ struct Strings {
     let removePrompt: String
     let removeFailed: String
     let cancel: String
+    let sectionUpdates: String
+    let updateMode: String
+    let updateAuto: String
+    let updateManual: String
+    let updateAutoHint: String
+    let updateManualHint: String
+    let checkUpdates: String
+    let installUpdate: (String) -> String
+    let updateChecking: String
+    let updateDownloading: (String) -> String
+    let updateNone: (String) -> String
+    let updateAvailable: (String) -> String
+    let updateAskBody: String
+    let updateWhatsNew: String
+    let updateReady: (String) -> String
+    let updateReadyBody: String
+    let updateDone: (String) -> String
+    let updateFailed: String
 }
 
 extension Strings {
@@ -164,7 +182,25 @@ extension Strings {
         removeConfirm: "Uninstall",
         removePrompt: "FishCharge wants to remove the charging service.",
         removeFailed: "Could not uninstall",
-        cancel: "Cancel"
+        cancel: "Cancel",
+        sectionUpdates: "Updates",
+        updateMode: "Update FishCharge",
+        updateAuto: "Automatically",
+        updateManual: "Manually",
+        updateAutoHint: "Checks GitHub once a day and installs new versions. If the charging service has changed, macOS will ask for a password.",
+        updateManualHint: "FishCharge looks for new versions only when you click the button.",
+        checkUpdates: "Check for Updates…",
+        installUpdate: { "Install Version \($0)…" },
+        updateChecking: "Checking for updates…",
+        updateDownloading: { "Downloading version \($0)…" },
+        updateNone: { "FishCharge \($0) is the latest version" },
+        updateAvailable: { "Version \($0) is available" },
+        updateAskBody: "FishCharge will download it from GitHub, verify it and restart. macOS may ask for an administrator password.",
+        updateWhatsNew: "What’s New",
+        updateReady: { "Version \($0) is ready to install" },
+        updateReadyBody: "A password is needed. Click to install.",
+        updateDone: { "FishCharge updated to version \($0)" },
+        updateFailed: "Could not update"
     )
 
     static let pl = Strings(
@@ -228,7 +264,25 @@ extension Strings {
         removeConfirm: "Odinstaluj",
         removePrompt: "FishCharge chce usunąć usługę ładowania.",
         removeFailed: "Nie udało się odinstalować",
-        cancel: "Anuluj"
+        cancel: "Anuluj",
+        sectionUpdates: "Uaktualnienia",
+        updateMode: "Uaktualnianie FishCharge",
+        updateAuto: "Automatycznie",
+        updateManual: "Ręcznie",
+        updateAutoHint: "Raz dziennie sprawdza GitHub i instaluje nowe wersje. Jeśli zmieniła się usługa ładowania, macOS poprosi o hasło.",
+        updateManualHint: "FishCharge szuka nowych wersji tylko po kliknięciu przycisku.",
+        checkUpdates: "Sprawdź uaktualnienia…",
+        installUpdate: { "Zainstaluj wersję \($0)…" },
+        updateChecking: "Sprawdzanie uaktualnień…",
+        updateDownloading: { "Pobieranie wersji \($0)…" },
+        updateNone: { "FishCharge \($0) to najnowsza wersja" },
+        updateAvailable: { "Dostępna jest wersja \($0)" },
+        updateAskBody: "FishCharge pobierze ją z GitHuba, sprawdzi i uruchomi się ponownie. macOS może poprosić o hasło administratora.",
+        updateWhatsNew: "Co nowego",
+        updateReady: { "Wersja \($0) jest gotowa do instalacji" },
+        updateReadyBody: "Potrzebne jest hasło. Kliknij, aby zainstalować.",
+        updateDone: { "FishCharge uaktualniono do wersji \($0)" },
+        updateFailed: "Nie udało się uaktualnić"
     )
 
     static let es = Strings(
@@ -292,7 +346,25 @@ extension Strings {
         removeConfirm: "Desinstalar",
         removePrompt: "FishCharge quiere eliminar el servicio de carga.",
         removeFailed: "No se pudo desinstalar",
-        cancel: "Cancelar"
+        cancel: "Cancelar",
+        sectionUpdates: "Actualizaciones",
+        updateMode: "Actualizar FishCharge",
+        updateAuto: "Automáticamente",
+        updateManual: "Manualmente",
+        updateAutoHint: "Comprueba GitHub una vez al día e instala las versiones nuevas. Si el servicio de carga ha cambiado, macOS pedirá una contraseña.",
+        updateManualHint: "FishCharge busca versiones nuevas solo cuando pulsas el botón.",
+        checkUpdates: "Buscar actualizaciones…",
+        installUpdate: { "Instalar la versión \($0)…" },
+        updateChecking: "Buscando actualizaciones…",
+        updateDownloading: { "Descargando la versión \($0)…" },
+        updateNone: { "FishCharge \($0) es la última versión" },
+        updateAvailable: { "La versión \($0) está disponible" },
+        updateAskBody: "FishCharge la descargará de GitHub, la verificará y se reiniciará. macOS puede pedir una contraseña de administrador.",
+        updateWhatsNew: "Novedades",
+        updateReady: { "La versión \($0) está lista para instalarse" },
+        updateReadyBody: "Se necesita una contraseña. Haz clic para instalar.",
+        updateDone: { "FishCharge se ha actualizado a la versión \($0)" },
+        updateFailed: "No se pudo actualizar"
     )
 
     static let ja = Strings(
@@ -356,7 +428,25 @@ extension Strings {
         removeConfirm: "アンインストール",
         removePrompt: "FishChargeが充電サービスを削除しようとしています。",
         removeFailed: "アンインストールできませんでした",
-        cancel: "キャンセル"
+        cancel: "キャンセル",
+        sectionUpdates: "アップデート",
+        updateMode: "FishChargeのアップデート",
+        updateAuto: "自動",
+        updateManual: "手動",
+        updateAutoHint: "1日1回GitHubを確認し、新しいバージョンをインストールします。充電サービスに変更がある場合は、macOSがパスワードを求めます。",
+        updateManualHint: "ボタンをクリックしたときだけ新しいバージョンを確認します。",
+        checkUpdates: "アップデートを確認…",
+        installUpdate: { "バージョン\($0)をインストール…" },
+        updateChecking: "アップデートを確認中…",
+        updateDownloading: { "バージョン\($0)をダウンロード中…" },
+        updateNone: { "FishCharge \($0)は最新バージョンです" },
+        updateAvailable: { "バージョン\($0)を利用できます" },
+        updateAskBody: "GitHubからダウンロードして検証し、再起動します。macOSが管理者のパスワードを求める場合があります。",
+        updateWhatsNew: "新機能",
+        updateReady: { "バージョン\($0)をインストールできます" },
+        updateReadyBody: "パスワードが必要です。クリックしてインストールします。",
+        updateDone: { "FishChargeをバージョン\($0)にアップデートしました" },
+        updateFailed: "アップデートできませんでした"
     )
 
     static let ru = Strings(
@@ -368,7 +458,7 @@ extension Strings {
         lowPowerMode: "Режим энергосбережения",
         settings: "Настройки…",
         systemBattery: "Настройки батареи macOS…",
-        quit: "Выйти",
+        quit: "Завершить",
         helperSilent: "Служба зарядки не отвечает — лимит не действует",
         error: { "Ошибка: \($0)" },
         errorDenied: "macOS не разрешает управлять питанием",
@@ -420,6 +510,24 @@ extension Strings {
         removeConfirm: "Удалить",
         removePrompt: "FishCharge хочет удалить службу зарядки.",
         removeFailed: "Удалить не удалось",
-        cancel: "Отмена"
+        cancel: "Отмена",
+        sectionUpdates: "Обновления",
+        updateMode: "Обновлять FishCharge",
+        updateAuto: "Автоматически",
+        updateManual: "Вручную",
+        updateAutoHint: "Раз в день проверяет GitHub и устанавливает новые версии. Если изменилась служба зарядки, macOS попросит пароль.",
+        updateManualHint: "FishCharge ищет новые версии только по нажатию кнопки.",
+        checkUpdates: "Проверить обновления…",
+        installUpdate: { "Установить версию \($0)…" },
+        updateChecking: "Проверяю обновления…",
+        updateDownloading: { "Скачиваю версию \($0)…" },
+        updateNone: { "FishCharge \($0) — последняя версия" },
+        updateAvailable: { "Доступна версия \($0)" },
+        updateAskBody: "Программа скачает её с GitHub, проверит и перезапустится. macOS может попросить пароль администратора.",
+        updateWhatsNew: "Что нового",
+        updateReady: { "Версия \($0) готова к установке" },
+        updateReadyBody: "Нужен пароль. Нажмите, чтобы установить.",
+        updateDone: { "FishCharge обновлён до версии \($0)" },
+        updateFailed: "Обновить не удалось"
     )
 }

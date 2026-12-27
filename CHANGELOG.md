@@ -1,5 +1,10 @@
 # What’s new
 
+## 1.6
+- Updates from GitHub: automatically once a day, or manually with a button. Choose the mode in settings. The downloaded archive is verified before installation, and the password is needed only when the charging service has changed.
+- “Settings…” is now at the bottom of the icon menu, right above “Quit”.
+- Not yet confirmed on a real MacBook: an update from one version to the next.
+
 ## 1.5
 - Installation without Terminal: the app installs and updates its charging service itself, and macOS asks for the password in its own window.
 - Uninstall from settings.

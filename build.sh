@@ -17,6 +17,10 @@ xcrun swiftc "${FLAGS[@]}" Sources/Shared/*.swift Sources/Helper/*.swift -o "$HE
 cp Resources/Info.plist "$APP/Contents/"
 cp Resources/AppIcon.icns Resources/local.fishcharge.helper.plist Resources/service.sh "$APP/Contents/Resources/"
 
+# Отпечаток исходников службы: пароль при обновлении нужен, только если она изменилась.
+cat Sources/Shared/*.swift Sources/Helper/*.swift Resources/local.fishcharge.helper.plist \
+  | shasum -a 256 | cut -c1-16 > "$APP/Contents/Resources/service-version"
+
 xattr -cr "$APP"
 codesign --force --sign - "$HELPER"     # сначала вложенная служба, затем всё приложение
 codesign --force --sign - "$APP"

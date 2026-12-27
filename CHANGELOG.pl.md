@@ -1,5 +1,10 @@
 # Co nowego
 
+## 1.6
+- Uaktualnienia z GitHuba: automatycznie raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach. Pobrane archiwum jest sprawdzane przed instalacją, a hasło jest potrzebne tylko wtedy, gdy zmieniła się usługa ładowania.
+- „Ustawienia…” są teraz na dole menu ikony, tuż nad „Zakończ”.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: uaktualnienie z jednej wersji do następnej.
+
 ## 1.5
 - Instalacja bez Terminala: aplikacja sama instaluje i aktualizuje usługę ładowania, a macOS prosi o hasło we własnym oknie.
 - Odinstalowanie z poziomu ustawień.
