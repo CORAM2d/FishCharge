@@ -5,12 +5,13 @@
 - „Ustawienia…” są teraz na dole menu ikony, tuż nad „Zakończ”.
 - Klasyczna ikona bez rybki, przełącznik w ustawieniach: na baterii same cyfry, po podłączeniu ładowarki cyfry i błyskawica, kolory jak w macOS.
 - Cyfry leżą na tej samej linii pikseli co na baterii macOS i mają tę samą grubość; pusta część baterii jest jaśniejsza.
+- Limit ładowania sprawdzono na prawdziwym MacBooku: ładowanie zatrzymało się na 80%, także przy wbudowanym limicie macOS ustawionym na 85%.
 - Automatyczne uaktualnienie bez hasła sprawdzono na Macu kompilującym w GitHubie. Jeszcze niepotwierdzone: uaktualnienie wymagające hasła oraz uaktualnienie na prawdziwym MacBooku.
 
 ## 1.5
 - Instalacja bez Terminala: aplikacja sama instaluje i aktualizuje usługę ładowania, a macOS prosi o hasło we własnym oknie.
 - Odinstalowanie z poziomu ustawień.
-- Sprawdzone na prawdziwym MacBooku: wersja 1.5 działa, a limit ładowania działał w poprzednich wersjach. Limit w samej wersji 1.5 jest jeszcze sprawdzany.
+- Sprawdzone na prawdziwym MacBooku: wersja 1.5 działa, a limit ładowania działał w poprzednich wersjach.
 
 ## 1.4
 - Ikona na pasku menu ma teraz rozmiar, zaokrąglenia i czcionkę jak bateria macOS, bez obramowania. Rybka i cyfry są wyśrodkowane.

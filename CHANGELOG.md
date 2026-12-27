@@ -5,12 +5,13 @@
 - “Settings…” is now at the bottom of the icon menu, right above “Quit”.
 - Classic icon without the fish, a switch in settings: digits only on battery, digits and a bolt when the charger is connected, colors as in macOS.
 - The digits now sit on the same pixel line as on the macOS battery and have the same weight; the empty part of the battery is brighter.
+- Charge limit tested on a real MacBook: charging stopped at 80%, also with the built-in macOS limit set to 85%.
 - Automatic update without a password tested on a GitHub build Mac. Not yet confirmed: an update that needs the password, and any update on a real MacBook.
 
 ## 1.5
 - Installation without Terminal: the app installs and updates its charging service itself, and macOS asks for the password in its own window.
 - Uninstall from settings.
-- Tested on a real MacBook: 1.5 runs, and the charge limit worked in earlier versions. The limit in 1.5 itself is still being tested.
+- Tested on a real MacBook: 1.5 runs, and the charge limit worked in earlier versions.
 
 ## 1.4
 - The menu bar icon now matches the size, corners and font of the macOS battery and has no outline. The fish and the digits are centered.
