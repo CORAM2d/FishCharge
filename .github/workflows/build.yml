@@ -27,6 +27,10 @@ jobs:
           ditto -c -k --keepParent build/FishCharge.app "dist/FishCharge-$VERSION.zip"
       - name: Take screenshots
         run: bash Tools/screenshots.sh dist
+      - name: Preview (temporary)
+        run: |
+          cd dist
+          for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 50 "$f" --out "/tmp/$f.jpg" >/dev/null; echo "IMG $f $(base64 -i "/tmp/$f.jpg" | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
         with:
           name: FishCharge

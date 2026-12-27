@@ -22,6 +22,7 @@
 - **Лимит заряда** от 50 до 100%. Действует и при закрытом приложении.
 - **Уведомления**, когда достигнут лимит и когда батарея разрядилась до 20%.
 - **Энергосбережение** переключается в меню значка. При 50% заряда FishCharge спросит, не включить ли его.
+- **Обновления с GitHub:** автоматически раз в день или вручную, по кнопке. Режим выбирается в настройках.
 - **Автозапуск** при входе в систему.
 - **Языки интерфейса:** английский, польский, испанский, японский и русский.
 
@@ -29,10 +30,18 @@
 
 | Вид | Энергосбережение | Питание |
 |:---:|---|---|
-| <img src="docs/status-green-battery.png" width="66" alt="Зелёная батарея, чёрная рыбка"> | выключено | от батареи |
-| <img src="docs/status-green-charging.png" width="66" alt="Зелёная батарея, красная рыбка"> | выключено | подключена зарядка |
-| <img src="docs/status-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | включено | от батареи |
-| <img src="docs/status-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Зелёная батарея, чёрная рыбка"> | выключено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Зелёная батарея, красная рыбка"> | выключено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | включено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | классический, любой режим | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | классический, любой режим | подключена зарядка |
+
+Классический значок без рыбки следует цветам macOS. Он включается в настройках.
+
+<p align="center">
+  <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-ru.png" alt="Меню FishCharge, данные батареи условные">
+</p>
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-ru.png" width="440" alt="Настройки FishCharge, данные батареи условные">
@@ -51,7 +60,7 @@
 
 Шаги 3 и 4 соответствуют [инструкции Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Делайте так только с программами, которым доверяете: весь исходный код FishCharge находится в этом репозитории.
 
-**Обновление:** закройте FishCharge, скачайте и откройте новую версию и нажмите **«Установить»**. macOS может снова потребовать шаги 3 и 4.
+**Обновление:** FishCharge 1.6 и новее сам находит новые версии. В автоматическом режиме он проверяет их раз в день и устанавливает, в ручном нужно нажать **«Проверить обновления…»**. macOS спросит пароль, только если изменилась служба зарядки. С версии 1.5 и старше: закройте FishCharge, скачайте новую версию, как в шаге 1, откройте её и нажмите **«Установить»**.
 
 **Проверка:** поставьте лимит чуть ниже текущего заряда и подключите кабель. В меню должно появиться сообщение об остановке зарядки.
 
