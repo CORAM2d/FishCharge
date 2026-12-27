@@ -89,10 +89,11 @@ private func drawClassic(_ state: IconState, _ context: CGContext) {
     let boltWidth: CGFloat = 4.9, gap: CGFloat = 1.8, margin: CGFloat = 2
     let bolt = state.pluggedIn
     let darkBar = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    // Одноцветные значки macOS рисует белым или чёрным с непрозрачностью 0,9 (измерено по снимкам).
+    // Одноцветные значки macOS рисует белым с непрозрачностью 0,9 или чёрным с 0,85 (измерено по снимкам).
     // Цветной повторяет эту яркость, чтобы корпус не менялся вместе с молнией.
     func base(_ alpha: CGFloat) -> NSColor {
-        state.isColored ? NSColor(white: darkBar ? 1 : 0, alpha: alpha * 0.9) : NSColor(white: 0, alpha: alpha)
+        guard state.isColored else { return NSColor(white: 0, alpha: alpha) }
+        return darkBar ? NSColor(white: 1, alpha: alpha * 0.9) : NSColor(white: 0, alpha: alpha * 0.85)
     }
     // Отдельный слой: цифры и молния вырезаются только из батареи, а не из строки меню.
     context.beginTransparencyLayer(auxiliaryInfo: nil)
