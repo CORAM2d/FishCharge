@@ -1,4 +1,5 @@
 import Foundation
+import IOKit.ps
 import ServiceManagement
 
 // Сообщение в настройках. Хранится без текста, чтобы менять язык на лету.
@@ -50,12 +51,21 @@ final class Model: ObservableObject {
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
 
+    let telegram: TelegramLink
     let lowLevel = 20
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
     var onUninstall: (() -> Void)?
     var onCheckUpdates: (() -> Void)?
     var strings: Strings { language.strings }
+
+    @MainActor init() { telegram = TelegramLink() }
+
+    /// macOS считает заряд низким. По этому же признаку краснеет штатный значок.
+    var systemLowBattery: Bool {
+        if let demo = Demo.current { return demo.percent <= 10 && !demo.pluggedIn }
+        return battery?.onAC == false && IOPSGetBatteryWarningLevel() != kIOPSLowBatteryWarningNone
+    }
 
     private static func flag(_ key: String) -> Bool {
         UserDefaults.standard.object(forKey: key) as? Bool ?? true
