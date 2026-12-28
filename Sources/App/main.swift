@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let notifier = Notifier()
     var statusItem: NSStatusItem!
     var window: NSWindow?
+    var setupWindow: NSWindow?
     var timer: Timer?
 
     let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -60,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(settingsItem)
         menu.addItem(quitItem)
         statusItem.menu = menu
+        NSApp.mainMenu = shortcuts()
 
         notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
         model.telegram.restore()
@@ -98,11 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let defaults = UserDefaults.standard
         let previous = defaults.string(forKey: "lastVersion") ?? Updater.currentVersion
         let updated = Updater.isNewer(Updater.currentVersion, than: previous)
-        if updated {
-            notifier.updateDone(Updater.currentVersion)
-            model.restoreAutostart()
-        }
+        if updated { notifier.updateDone(Updater.currentVersion) }
         defaults.set(Updater.currentVersion, forKey: "lastVersion")
+        model.readAutostart(restoring: updated)
 
         // Значок может быть не виден: его закрывает вырез экрана или не показывает macOS. Поэтому, если программу
         // открыл человек, всегда появляется окно. После входа в систему и после обновления хватает значка.
@@ -139,6 +139,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: окна
 
+    /// Этого меню на экране нет, но без него в окнах не работают ⌘V, ⌘C, ⌘A и ⌘W.
+    private func shortcuts() -> NSMenu {
+        let edit = NSMenu()
+        for (action, key) in [(#selector(NSText.cut(_:)), "x"), (#selector(NSText.copy(_:)), "c"), (#selector(NSText.paste(_:)), "v"),
+                              (#selector(NSText.selectAll(_:)), "a"), (#selector(NSWindow.performClose(_:)), "w")] {
+            edit.addItem(withTitle: key, action: action, keyEquivalent: key)
+        }
+        let main = NSMenu()
+        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
+        return main
+    }
+
     /// Выполняет действие из цикла событий. Окно с вопросом, открытое прямо из блока главной очереди,
     /// остановило бы всю очередь, пока на него не ответят.
     private func fromRunLoop(_ action: @escaping (AppDelegate) -> Void) {
@@ -147,8 +159,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// Поднимает окно над чужими на том рабочем столе, который сейчас открыт. macOS 14 и новее может не сделать
-    /// программу без значка в Dock активной, и тогда её окно осталось бы под другими.
+    /// Поднимает окно над чужими. macOS 14 и новее может не сделать программу без значка в Dock активной,
+    /// и тогда её окно осталось бы под другими.
     private func bringToFront(_ window: NSWindow) {
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -158,7 +170,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Показывает вопрос или сообщение поверх остальных окон и ждёт ответа.
     @discardableResult
     private func run(_ alert: NSAlert) -> NSApplication.ModalResponse {
-        alert.window.collectionBehavior.formUnion([.moveToActiveSpace, .fullScreenAuxiliary])
         RunLoop.main.perform(inModes: [.modalPanel]) { [weak self] in self?.bringToFront(alert.window) }
         return alert.runModal()
     }
@@ -167,7 +178,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @MainActor @discardableResult
     private func ask(_ alert: NSAlert) async -> NSApplication.ModalResponse {
         await withCheckedContinuation { answer in
-            RunLoop.main.perform { answer.resume(returning: self.run(alert)) }
+            fromRunLoop { answer.resume(returning: $0.run(alert)) }
         }
     }
 
@@ -255,7 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func updateAutomatically() {
         guard model.autoUpdate, Demo.current == nil, !model.setupNeeded, !updateInProgress else { return }
         if let ready = readyUpdate {
-            let idle = !menuIsOpen && NSApp.modalWindow == nil && window?.isVisible != true
+            let idle = !menuIsOpen && NSApp.modalWindow == nil && window?.isVisible != true && setupWindow?.isVisible != true
             guard idle, !ready.needsPassword else { return }
             do {
                 try Installer.replaceApp(with: ready.appPath)
@@ -275,16 +286,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         run(alert)
     }
 
-    // Установка и обновление. Окно с паролем показывает macOS.
+    /// Предлагает установить программу и службу или восстановить их.
     @objc func offerSetup() {
-        let s = model.strings
-        let alert = NSAlert()
-        alert.messageText = s.setupTitle(Updater.currentVersion)
-        alert.informativeText = s.setupBody
-        alert.addButton(withTitle: s.setupInstall)
-        alert.addButton(withTitle: s.later)
-        guard run(alert) == .alertFirstButtonReturn else { return }
+        if let open = setupWindow, open.isVisible { return bringToFront(open) }
+        let view = SetupView(strings: model.strings,
+                             install: { [weak self] in
+                                 self?.setupWindow?.close()
+                                 self?.fromRunLoop { $0.install() }     // окно успевает закрыться
+                             },
+                             later: { [weak self] in self?.setupWindow?.close() })
+        let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        w.title = "FishCharge"
+        w.styleMask = [.titled, .closable]
+        w.isReleasedWhenClosed = false
+        w.level = .floating     // «Системные настройки», из которых разрешают первый запуск, не закроют окно
+        w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        w.center()
+        setupWindow = w
+        bringToFront(w)
+    }
 
+    // Окно с паролем показывает macOS.
+    private func install() {
+        let s = model.strings
         switch Installer.install(prompt: s.setupPrompt) {
         case .cancelled:
             break
@@ -296,6 +320,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 return
             }
             model.message = nil
+            fromRunLoop { $0.openSettings() }
         }
         model.setupNeeded = Installer.isNeeded
         refresh()
@@ -353,6 +378,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.refresh()
         model.energy.tick()
         updateAutomatically()
+        if model.iconHidden != iconHidden { model.iconHidden = iconHidden }
         let s = model.strings
         energyItem.isHidden = !model.energy.showInMenu
         let period = model.energy.periodText(model.language)
@@ -385,6 +411,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                        askAtHalf: model.askAtHalf)
     }
 
+    /// Значку не хватило места: он за вырезом экрана или за его краем. Скрытая строка меню сюда не относится.
+    private var iconHidden: Bool {
+        guard Demo.current == nil, let icon = statusItem.button?.window, let screen = icon.screen ?? NSScreen.screens.first,
+              icon.frame.midY > screen.frame.midY else { return false }     // macOS ещё не поставила значок на место
+        return icon.frame.minX < screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
+    }
+
     @objc func toggleLowPower() {
         model.setLowPower(!model.lowPower)
     }
@@ -413,6 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.title = "FishCharge"
             w.styleMask = [.titled, .closable, .resizable]
             w.isReleasedWhenClosed = false
+            w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
             // Все разделы видны сразу, если хватает экрана.
             let screen = NSScreen.main?.visibleFrame.height ?? 800
             w.setContentSize(NSSize(width: 440, height: min(900, screen - 60)))

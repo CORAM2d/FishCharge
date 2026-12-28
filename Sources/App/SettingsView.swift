@@ -10,8 +10,14 @@ struct SettingsView: View {
                 set: { let v = Int($0.rounded()); if v != model.config.limit { model.config.limit = v } })
     }
 
+    private var updateButton: String {
+        if case .ready(let version) = model.updateStatus { return s.installUpdate(version) }
+        return s.checkUpdates
+    }
+
     var body: some View {
         Form {
+            if model.iconHidden { Text(s.iconHidden) }
             Section(s.sectionCharging) {
                 Toggle(s.limitCharging, isOn: $model.config.enabled)
                 VStack(alignment: .leading) {
@@ -52,7 +58,7 @@ struct SettingsView: View {
                 }
                 Text(model.autoUpdate ? s.updateAutoHint : s.updateManualHint)
                     .font(.callout).foregroundStyle(.secondary)
-                Button(s.checkUpdates) { model.onCheckUpdates?() }
+                Button(updateButton) { model.onCheckUpdates?() }
                 if let status = model.updateStatus.text(s) {
                     Text(status).font(.callout).foregroundStyle(.secondary)
                 }

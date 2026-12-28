@@ -45,11 +45,12 @@ final class Model: ObservableObject {
     @Published var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published var showPercent = Model.flag("showPercent") { didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent"); onChange?() } }
     @Published var classicIcon = Demo.current?.classic ?? UserDefaults.standard.bool(forKey: "classicIcon") { didSet { UserDefaults.standard.set(classicIcon, forKey: "classicIcon"); onChange?() } }
-    @Published var autostart = SMAppService.mainApp.status == .enabled
+    @Published var autostart = false        // настоящее значение приходит из readAutostart
     @Published var message: Message?
     @Published var battery: BatteryState?
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
+    @Published var iconHidden = false       // значок не поместился в строке меню
 
     let telegram = TelegramLink()
     let energy = EnergyMeter()
@@ -82,11 +83,17 @@ final class Model: ObservableObject {
         onChange?()
     }
 
-    /// После обновления macOS может забыть автозапуск, тогда включаем его снова.
-    func restoreAutostart() {
-        let status = SMAppService.mainApp.status
-        if UserDefaults.standard.bool(forKey: "autostart"), status == .notRegistered || status == .notFound {
-            setAutostart(true)
+    /// Спрашивает у macOS, включён ли автозапуск. Ответ может задержаться, поэтому запуск программы его не ждёт.
+    /// После обновления macOS может забыть автозапуск, тогда он включается снова.
+    func readAutostart(restoring: Bool) {
+        DispatchQueue.global().async { [weak self] in
+            let status = SMAppService.mainApp.status
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.autostart = status == .enabled
+                let lost = status == .notRegistered || status == .notFound
+                if restoring, lost, UserDefaults.standard.bool(forKey: "autostart") { self.setAutostart(true) }
+            }
         }
     }
 
