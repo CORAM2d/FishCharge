@@ -62,7 +62,7 @@ Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub cza
 3. Otwórz `FishCharge.app`.
 4. Za pierwszym razem macOS zablokuje aplikację, ponieważ nie jest podpisana płatnym certyfikatem Apple Developer. Kliknij **Gotowe**, a nie przycisk przenoszenia do Kosza.
 5. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**. Wpisz hasło i potwierdź. Przycisk jest widoczny przez około godzinę od próby otwarcia aplikacji.
-6. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania, uruchomi się ponownie i otworzy ustawienia. Następnie zezwól na powiadomienia.
+6. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania, uruchomi się ponownie i otworzy ustawienia. W macOS 27 okno z hasłem ostrzega też, że Apple nie może zweryfikować aplikacji: powód jest ten sam co w kroku 4. Następnie zezwól na powiadomienia.
 7. W ustawieniach FishCharge włącz uruchamianie przy logowaniu, a w ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
 
 Kroki 4 i 5 są zgodne z [instrukcją Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Rób tak tylko z aplikacjami, którym ufasz: cały kod źródłowy FishCharge jest w tym repozytorium.

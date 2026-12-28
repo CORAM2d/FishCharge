@@ -62,7 +62,7 @@ The classic icon has no fish and follows macOS: white or black normally, yellow 
 3. Open `FishCharge.app`.
 4. The first time, macOS will block the app because it is not signed with a paid Apple Developer certificate. Click **Done**, not “Move to Trash”.
 5. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Enter your password and confirm. The button is shown for about an hour after you try to open the app.
-6. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service, restarts and opens its settings. Then allow notifications.
+6. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service, restarts and opens its settings. On macOS 27 the password window also warns that Apple could not verify the app: the reason is the same as in step 4. Then allow notifications.
 7. Turn on launch at login in FishCharge settings, and set the built-in limit in macOS battery settings to 100% so the two limits don’t conflict.
 
 Steps 4 and 5 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
