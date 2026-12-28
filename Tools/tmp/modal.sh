@@ -1,19 +1,15 @@
-# Каждый способ в отдельной программе; снимаем список окон через 4 и 12 секунд и стек главного потока.
+# Чем занят главный поток, пока вопроса нет на экране, и через сколько секунд он появляется.
 A=$(uname -m); mkdir -p t; echo "$A $(sw_vers -productVersion)"
-swiftc Tools/tmp/wins.swift -o t/wins & swiftc -swift-version 5 -target $A-apple-macos13.0 Tools/tmp/modal.swift -o t/modal & wait
-lim() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
-HOW=(queue loop direct timer1 timer3 noitem noicon regular window modalwindow)
-for h in "${HOW[@]}"; do
-  B=t/$h.app/Contents; mkdir -p $B/MacOS; cp t/modal $B/MacOS/M$h
-  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.modal.%s</string><key>CFBundleName</key><string>M%s</string><key>CFBundleExecutable</key><string>M%s</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>' $h $h $h > $B/Info.plist
-  codesign --force --sign - t/$h.app 2>/dev/null
-done
+swiftc Tools/tmp/wins.swift -o t/wins & swiftc -swift-version 5 -target $A-apple-macos13.0 Tools/tmp/modal.swift -o t/modal &
+sed -i '' "s/arm64-apple/$A-apple/" build.sh; bash build.sh t/new & wait
+bundle() { local B=t/$1.app/Contents; mkdir -p $B/MacOS $B/Resources; cp t/modal $B/MacOS/M$1; [[ -n $2 ]] && cp Resources/AppIcon.icns $B/Resources/
+  printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.modal.%s</string><key>CFBundleName</key><string>M%s</string><key>CFBundleExecutable</key><string>M%s</string><key>CFBundleIconFile</key><string>AppIcon</string><key>CFBundlePackageType</key><string>APPL</string><key>LSUIElement</key><true/></dict></plist>' $1 $1 $1 > $B/Info.plist
+  codesign --force --sign - t/$1.app 2>/dev/null; }
+appear() { local p=$1 t0=$SECONDS i; for i in $(seq 1 45); do t/wins | grep -qE "on .*layer 8 $p" && { echo "   window of $p after $((SECONDS-t0)) s"; return; }; sleep 1; done; echo "   no window of $p in $((SECONDS-t0)) s"; }
+stack() { sample $1 1 -mayDie -file t/s.txt >/dev/null 2>&1; awk '/main-thread/{p=1} p&&/Thread_/&&!/main-thread/{exit} p' t/s.txt | sed -E 's/^[ +!:|]*[0-9]+ //; s/ +\[0x[0-9a-f]+\]//' | tail -n +${2:-14} | head -70 | cut -c1-150; }
 echo BEGIN
-list() { t/wins | grep -E "front|M$1|Item-0" | tr '\n' ';'; echo; }
-for h in "${HOW[@]}"; do
-  open --stderr t/$h.log t/$h.app --args $h; sleep 5; echo "== $h"; list $h
-  if [[ $h == queue || $h == loop || $h == modalwindow ]]; then lim 10 sample M$h 1 -mayDie -file t/$h.txt >/dev/null 2>&1; sed -n '/Call graph/,/Thread_.*[^)]$/p' t/$h.txt | head -60 | cut -c1-170; sleep 7; echo "-- 12 s later"; list $h; screencapture -x t/$h.png; sips -s format jpeg -s formatOptions 50 -Z 900 t/$h.png --out t/$h.jpg >/dev/null; fi
-  cat t/$h.log; pkill -x M$h; sleep 1
-done
+for h in queue loop; do bundle $h x; echo "== $h"; open --stderr t/$h.log t/$h.app --args $h; sleep 2; [[ $h == loop ]] && stack M$h; appear M$h; cat t/$h.log; pkill -x M$h; sleep 1; done
+echo "== second start of the same app"; open --stderr t/loop.log t/loop.app --args loop; appear Mloop; pkill -x Mloop; sleep 1
+echo "== FishCharge new"; open t/new/FishCharge.app; sleep 2; stack FishCharge; appear FishCharge; screencapture -x t/n.png; sips -s format jpeg -s formatOptions 50 -Z 900 t/n.png --out t/n.jpg >/dev/null; pkill -x FishCharge
 echo END
-for n in queue loop modalwindow; do base64 -i t/$n.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/@@m-$n@@/"; echo; done
+base64 -i t/n.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/@@n@@/"; echo
