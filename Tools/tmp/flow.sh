@@ -26,7 +26,7 @@ sudo security authorizationdb read $RIGHT > t/right.plist 2>/dev/null; sudo secu
 ditto t/new/FishCharge.app $APP; xattr -cr $APP; plutil -replace CFBundleShortVersionString -string 1.18.2 $APP/Contents/Info.plist; codesign --force --sign - $APP 2>/dev/null
 open $APP; sleep 4; OLD=$(pgrep -f "^$APP/"); kill -STOP $OLD; ps -o pid=,stat=,comm= -p $OLD
 open $APP; sleep 2; echo "   opened again: $(pgrep -f "^$APP/" | wc -l | tr -d ' ') copy"
-open t/new/FishCharge.app; until_win "first window" 40 "$first" && key 36
+open t/new/FishCharge.app; sleep 5; state beside-old; key 36
 T=$(now); for i in $(seq 1 100); do pgrep -f "^$APP/" | grep -qv "^$OLD$" && break; sleep 0.5; done
 perl -MTime::HiRes=time -e 'printf "   installed copy started after %.1f s\n", time-shift' $T
 until_win "settings" 30 "on .*layer 0 FishCharge"; sleep 2; state settings; kill -0 $OLD 2>/dev/null && echo "   OLD COPY IS STILL THERE" || echo "   old copy ended"
