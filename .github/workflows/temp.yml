@@ -1,4 +1,4 @@
-name: Temporary icon setting check
+name: Temporary final check
 on:
   push:
     branches: [app-1.19.1-test]
@@ -9,10 +9,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel]
+        include:
+          - {os: macos-15-intel, test: flow}
+          - {os: macos-26-intel, test: states}
+          - {os: xcode-27, test: flow}
+          - {os: xcode-27, test: states}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1}
-      - run: bash Tools/tmp/allowed.sh
+      - run: bash Tools/tmp/${{ matrix.test }}.sh
