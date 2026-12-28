@@ -22,10 +22,14 @@ if until_win "first window" 40 "$first"; then state first; key 36; until_win "pa
 quit
 echo "#### new: whole installation"
 sudo security authorizationdb read $RIGHT > t/right.plist 2>/dev/null; sudo security authorizationdb write $RIGHT allow 2>&1 | tail -1
+# Прежняя версия висит: установлена, запущена и не отвечает.
+ditto t/new/FishCharge.app $APP; xattr -cr $APP; plutil -replace CFBundleShortVersionString -string 1.18.2 $APP/Contents/Info.plist; codesign --force --sign - $APP 2>/dev/null
+open $APP; sleep 4; OLD=$(pgrep -f "^$APP/"); kill -STOP $OLD; ps -o pid=,stat=,comm= -p $OLD
+open $APP; sleep 2; echo "   opened again: $(pgrep -f "^$APP/" | wc -l | tr -d ' ') copy"
 open t/new/FishCharge.app; until_win "first window" 40 "$first" && key 36
-T=$(now); for i in $(seq 1 100); do ps -axo comm= | grep -q "^$APP/" && break; sleep 0.5; done
+T=$(now); for i in $(seq 1 100); do pgrep -f "^$APP/" | grep -qv "^$OLD$" && break; sleep 0.5; done
 perl -MTime::HiRes=time -e 'printf "   installed copy started after %.1f s\n", time-shift' $T
-until_win "settings" 30 "on .*layer 0 FishCharge"; sleep 2; state settings
+until_win "settings" 30 "on .*layer 0 FishCharge"; sleep 2; state settings; kill -0 $OLD 2>/dev/null && echo "   OLD COPY IS STILL THERE" || echo "   old copy ended"
 sudo security authorizationdb write $RIGHT < t/right.plist 2>&1 | tail -1
 ls -ld $APP; xattr $APP; defaults read $ID; sudo launchctl print system/local.fishcharge.helper | grep -E "state =|path ="; ls -la "/Library/Application Support/FishCharge"
 quit
