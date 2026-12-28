@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let powerItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let openedByPerson = !startedAtLogin
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         let menu = NSMenu()
@@ -63,10 +64,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
         model.telegram.restore()
         notifier.onEnableLowPower = { [weak self] in self?.model.setLowPower(true) }
-        notifier.onOpenQuestion = { [weak self] in self?.askAboutLowPower() }
+        notifier.onOpenQuestion = { [weak self] in self?.fromRunLoop { $0.askAboutLowPower() } }
         model.onInstall = { [weak self] in self?.offerSetup() }
         model.onUninstall = { [weak self] in self?.offerUninstall() }
-        notifier.onOpenUpdate = { [weak self] in self?.installReadyUpdate() }
+        notifier.onOpenUpdate = { [weak self] in self?.fromRunLoop { $0.installReadyUpdate() } }
         model.onCheckUpdates = { [weak self] in self?.updateClicked() }
         if Demo.current == nil { notifier.start { [weak self] in
             self?.model.message = .allowNotifications
@@ -94,24 +95,81 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
-        if model.setupNeeded {
-            DispatchQueue.main.async { [weak self] in self?.offerSetup() }
-        }
         let defaults = UserDefaults.standard
-        if let last = defaults.object(forKey: "lastUpdateCheck") as? Date {
-            nextUpdateCheck = max(nextUpdateCheck, last.addingTimeInterval(24 * 3600))
-        }
-        if let previous = defaults.string(forKey: "lastVersion"), Updater.isNewer(Updater.currentVersion, than: previous) {
+        let previous = defaults.string(forKey: "lastVersion") ?? Updater.currentVersion
+        let updated = Updater.isNewer(Updater.currentVersion, than: previous)
+        if updated {
             notifier.updateDone(Updater.currentVersion)
             model.restoreAutostart()
         }
         defaults.set(Updater.currentVersion, forKey: "lastVersion")
+
+        // Значок может быть не виден: его закрывает вырез экрана или не показывает macOS. Поэтому, если программу
+        // открыл человек, всегда появляется окно. После входа в систему и после обновления хватает значка.
+        if model.setupNeeded {
+            fromRunLoop { $0.offerSetup() }
+        } else if openedByPerson && !updated {
+            fromRunLoop { $0.openSettings() }
+        }
+    }
+
+    /// Программу запустила сама macOS при входе в систему. Узнать это можно только во время запуска.
+    private var startedAtLogin: Bool {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        return event?.eventID == kAEOpenApplication
+            && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+
+    /// Программу открыли ещё раз. Обычно это значит, что её не нашли на экране.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if let question = NSApp.modalWindow {
+            bringToFront(question)
+        } else if model.setupNeeded {
+            fromRunLoop { $0.offerSetup() }
+        } else {
+            openSettings()
+        }
+        return false
     }
 
     func applicationWillTerminate(_ notification: Notification) { model.energy.save() }
 
     func menuWillOpen(_ menu: NSMenu) { menuIsOpen = true }
     func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
+
+    // MARK: окна
+
+    /// Выполняет действие из цикла событий. Окно с вопросом, открытое прямо из блока главной очереди,
+    /// остановило бы всю очередь, пока на него не ответят.
+    private func fromRunLoop(_ action: @escaping (AppDelegate) -> Void) {
+        RunLoop.main.perform { [weak self] in
+            if let self { action(self) }
+        }
+    }
+
+    /// Поднимает окно над чужими на том рабочем столе, который сейчас открыт. macOS 14 и новее может не сделать
+    /// программу без значка в Dock активной, и тогда её окно осталось бы под другими.
+    private func bringToFront(_ window: NSWindow) {
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+
+    /// Показывает вопрос или сообщение поверх остальных окон и ждёт ответа.
+    @discardableResult
+    private func run(_ alert: NSAlert) -> NSApplication.ModalResponse {
+        alert.window.collectionBehavior.formUnion([.moveToActiveSpace, .fullScreenAuxiliary])
+        RunLoop.main.perform(inModes: [.modalPanel]) { [weak self] in self?.bringToFront(alert.window) }
+        return alert.runModal()
+    }
+
+    /// То же для кода с async: пока человек отвечает, главная очередь свободна.
+    @MainActor @discardableResult
+    private func ask(_ alert: NSAlert) async -> NSApplication.ModalResponse {
+        await withCheckedContinuation { answer in
+            RunLoop.main.perform { answer.resume(returning: self.run(alert)) }
+        }
+    }
 
     // MARK: обновления
 
@@ -134,32 +192,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func runUpdateCheck(manual: Bool) async {
         do {
             let found = try await Updater.latest()
-            UserDefaults.standard.set(Date(), forKey: "lastUpdateCheck")
             nextUpdateCheck = Date().addingTimeInterval(24 * 3600)
             guard let update = found else {
                 model.updateStatus = .upToDate
-                if manual { showInfo(model.strings.updateNone(Updater.currentVersion)) }
+                if manual { fromRunLoop { $0.showInfo($0.model.strings.updateNone(Updater.currentVersion)) } }
                 return
             }
             model.updateStatus = .available(update.version)
-            if manual && !confirmUpdate(update) { return }
+            if manual, !(await confirmUpdate(update)) { return }
             model.updateStatus = .downloading(update.version)
             let ready = try await Updater.download(update)
             readyUpdate = ready
             model.updateStatus = .ready(ready.version)
             if manual {
-                installReadyUpdate()
+                fromRunLoop { $0.installReadyUpdate() }
             } else if ready.needsPassword {
                 notifier.updateReady(ready.version)
             }
         } catch {
-            nextUpdateCheck = Date().addingTimeInterval(3600)
+            nextUpdateCheck = Date().addingTimeInterval(600)
             model.updateStatus = .failed(error.localizedDescription)
-            if manual { showError(model.strings.updateFailed, error.localizedDescription) }
+            if manual { fromRunLoop { $0.showError($0.model.strings.updateFailed, error.localizedDescription) } }
         }
     }
 
-    func confirmUpdate(_ update: Updater.Update) -> Bool {
+    @MainActor
+    private func confirmUpdate(_ update: Updater.Update) async -> Bool {
         let s = model.strings
         let alert = NSAlert()
         alert.messageText = s.updateAvailable(update.version)
@@ -167,8 +225,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.addButton(withTitle: s.setupInstall)
         alert.addButton(withTitle: s.later)
         alert.addButton(withTitle: s.updateWhatsNew)
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
+        let answer = await ask(alert)
         if answer == .alertThirdButtonReturn { NSWorkspace.shared.open(update.page) }
         return answer == .alertFirstButtonReturn
     }
@@ -194,7 +251,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// Автоматический режим: проверка раз в день и установка, когда программой не пользуются.
+    /// Автоматический режим: проверка после каждого запуска, затем раз в день, и установка, когда программой не пользуются.
     func updateAutomatically() {
         guard model.autoUpdate, Demo.current == nil, !model.setupNeeded, !updateInProgress else { return }
         if let ready = readyUpdate {
@@ -215,8 +272,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func showInfo(_ title: String) {
         let alert = NSAlert()
         alert.messageText = title
-        NSApp.activate(ignoringOtherApps: true)
-        alert.runModal()
+        run(alert)
     }
 
     // Установка и обновление. Окно с паролем показывает macOS.
@@ -227,8 +283,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.informativeText = s.setupBody
         alert.addButton(withTitle: s.setupInstall)
         alert.addButton(withTitle: s.later)
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard run(alert) == .alertFirstButtonReturn else { return }
 
         switch Installer.install(prompt: s.setupPrompt) {
         case .cancelled:
@@ -254,8 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.informativeText = s.removeBody
         alert.addButton(withTitle: s.removeConfirm)
         alert.addButton(withTitle: s.cancel)
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard run(alert) == .alertFirstButtonReturn else { return }
 
         // Автозапуск снимается, пока программа ещё на месте. Если удаление не состоялось, возвращаем его.
         let autostart = model.autostart
@@ -278,7 +332,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.alertStyle = .critical
         alert.messageText = title
         alert.informativeText = String(details.suffix(1500))
-        alert.runModal()
+        run(alert)
     }
 
     func applyLanguage() {
@@ -343,8 +397,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.informativeText = s.askBody
         alert.addButton(withTitle: s.askYes)
         alert.addButton(withTitle: s.no)
-        NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn { model.setLowPower(true) }
+        if run(alert) == .alertFirstButtonReturn { model.setLowPower(true) }
     }
 
     @objc func chooseLimit(_ sender: NSMenuItem) {
@@ -366,8 +419,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             w.center()
             window = w
         }
-        NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        if let window { bringToFront(window) }
     }
 
     @objc func openSystemBattery() {

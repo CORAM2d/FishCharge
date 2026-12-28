@@ -1,37 +1,41 @@
-set -o pipefail
-A=$(uname -m); mkdir -p t
-sw_vers -productVersion; echo "$A"
-( swiftc -O Tools/tmp/wins.swift -o t/wins ) &
-if [[ $A == arm64 ]]; then
-  ( cd t && curl -sSfL -o a.zip https://github.com/CORAM2d/FishCharge/releases/download/v1.18.3/FishCharge-1.18.3.zip && ditto -x -k a.zip . ) &
-else
-  sed -i '' "s/arm64-apple/$A-apple/" build.sh
-  bash build.sh t &
-fi
+# Сравнивает первый и повторный запуск 1.18.3 и новой версии на чистом Mac.
+A=$(uname -m); mkdir -p t/old t/new; echo "$A $(sw_vers -productVersion)"
+O=(-swift-version 5 -parse-as-library -target $A-apple-macos13.0)
+swiftc Tools/tmp/wins.swift -o t/wins & swiftc "${O[@]}" Tools/tmp/probe.swift -o t/probe & swiftc "${O[@]}" Tools/tmp/crowd.swift -o t/crowd & swiftc "${O[@]}" Tools/tmp/cover.swift -o t/cover &
+swiftc -swift-version 5 Tools/tmp/openlogin.swift -o t/openlogin &
+sed -i '' "s/arm64-apple/$A-apple/" build.sh
+bash build.sh t/new & 
+if [[ $A == arm64 ]]; then ( cd t/old && curl -sSfL -o a.zip https://github.com/CORAM2d/FishCharge/releases/download/v1.18.3/FishCharge-1.18.3.zip && ditto -x -k a.zip . ) &
+else ( git fetch -q --depth 1 origin tag v1.18.3 && git worktree add -q /tmp/src v1.18.3 && cd /tmp/src && sed -i '' "s/arm64-apple/$A-apple/" build.sh && bash build.sh "$GITHUB_WORKSPACE/t/old" ) & fi
 wait
-ls t; codesign -dv t/FishCharge.app 2>&1 | grep -E "Identifier|Signature"
-P() { pgrep -x FishCharge; }
-shot() { screencapture -x t/$1.png; sips -s format jpeg -s formatOptions 60 -Z 1100 t/$1.png --out t/$1.jpg >/dev/null; }
-state() { echo "== $1"; ps -o pid=,stat=,args= -p "$(P)" 2>&1 | cut -c1-200; t/wins; shot "$1"; }
+lim() { local s=$1; shift; perl -e 'alarm shift; exec @ARGV' "$s" "$@"; }
+shot() { screencapture -x t/$1.png; sips -s format jpeg -s formatOptions 55 -Z 1100 t/$1.png --out t/$1.jpg >/dev/null; SHOTS+=("$1"); }
+state() { echo "== $1"; ps -axo pid=,stat=,comm= | grep "[F]ishCharge" | cut -c1-160; t/wins; shot "$1"; }
+SHOTS=()
 echo BEGIN
-# A. чистый Mac, на экране ничего нет
-open t/FishCharge.app; sleep 5; state a-first-run
-sample "$(P)" 1 -mayDie 2>/dev/null | grep -A14 "Thread_.*main-thread\|com.apple.main-thread" | head -24
-pkill -x FishCharge; sleep 1
-# Б. впереди большое активное окно, как «Системные настройки» после «Все равно открыть»
-printf 'x\n' > t/note.txt; open -a TextEdit t/note.txt; sleep 3
-osascript -e 'tell application "TextEdit" to activate' -e 'tell application "TextEdit" to set bounds of window 1 to {200, 60, 1700, 1000}' 2>&1 | head -2
-sleep 1; echo "before:"; t/wins TextEdit
-open -g t/FishCharge.app; sleep 5; state b-behind
-echo "-- opened again"; open t/FishCharge.app; sleep 3; state b-again
-pkill -x FishCharge; sleep 1
-osascript -e 'tell application "TextEdit" to activate' 2>&1 | head -1; sleep 1
-open t/FishCharge.app; sleep 5; state c-open-over
-pkill -x FishCharge; sleep 1
-# В. с меткой «скачано из интернета», одобрено пользователем
-xattr -w com.apple.quarantine "00c1;$(printf %x "$(date +%s)");Safari;$(uuidgen)" t/FishCharge.app
-osascript -e 'tell application "TextEdit" to activate' 2>&1 | head -1; sleep 1
-open t/FishCharge.app; sleep 7; state d-quarantine
-log show --last 2m --style compact --predicate 'process == "FishCharge" OR (process == "ControlCenter" AND eventMessage CONTAINS[c] "fishcharge")' 2>/dev/null | grep -iE "status|scene|menu ?bar|error|fault" | tail -25 | cut -c1-260
+defaults delete local.fishcharge.app 2>/dev/null
+for v in old new; do
+  open t/$v/FishCharge.app; sleep 4; state $v-1-first
+  [[ $v == old ]] && lim 12 sample FishCharge 1 -mayDie 2>/dev/null | grep -m1 -A16 "main-thread" | cut -c1-150
+  pkill -x FishCharge; sleep 1
+  t/cover & C=$!; sleep 2
+  open t/$v/FishCharge.app; sleep 4; state $v-2-under-cover
+  open t/$v/FishCharge.app; sleep 2; state $v-3-opened-again
+  pkill -x FishCharge; sleep 1; kill $C; sleep 1
+done
+echo "== install the service"
+A2=/Applications/FishCharge.app; D=local.fishcharge.app
+sudo bash t/new/FishCharge.app/Contents/Resources/service.sh install "$PWD/t/new/FishCharge.app" "$USER" && echo "service ok"
+t/cover & C=$!; sleep 2; open $A2; sleep 4; state new-4-installed; pkill -x FishCharge; sleep 1
+t/openlogin $A2; sleep 4; state new-5-login
+open $A2; sleep 2; state new-6-login-opened-again; pkill -x FishCharge; kill $C; sleep 1
+echo "== update right after the start, last check just now"
+sudo plutil -replace CFBundleShortVersionString -string 1.18.2 $A2/Contents/Info.plist && sudo codesign --force --sign - $A2 2>/dev/null
+defaults write $D lastVersion 1.18.2; defaults write $D lastUpdateCheck -date "$(date -u '+%Y-%m-%d %H:%M:%S +0000')"
+t/openlogin $A2; T=$SECONDS
+echo "== hidden icon"
+t/probe alone; t/crowd 40 90 14 & sleep 3; t/probe crowded; shot crowd
+ver() { plutil -extract CFBundleShortVersionString raw $A2/Contents/Info.plist; }
+while [[ $(ver) == 1.18.2 && $((SECONDS-T)) -lt 80 ]]; do sleep 2; done; echo "   version after $((SECONDS-T)) s: $(ver)"; sleep 5; ps -axo pid=,comm= | grep "[F]ishCharge"
 echo END
-for n in a-first-run b-behind b-again c-open-over d-quarantine; do [[ -f t/$n.jpg ]] || { echo "missing $n"; continue; }; base64 -i t/$n.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/@@$n@@/"; echo; done
+for n in "${SHOTS[@]}"; do base64 -i t/$n.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/@@$n@@/"; echo; done
