@@ -1,0 +1,50 @@
+name: Temporary check for README
+on:
+  push:
+    branches: [readme-icons]
+permissions:
+  contents: read
+jobs:
+  icons:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw icons
+        run: |
+          mkdir out
+          python3 - <<'PY'
+          import re
+          text = open("Tools/screenshots.swift").read()
+          start = text.index("        for language in [")
+          end = text.index("    /// Запускает программу")
+          text = text[:start] + "    }\n\n" + text[end:]
+          open("Tools/screenshots.swift", "w").write(text)
+          PY
+          xcrun swiftc -swift-version 5 -parse-as-library -target x86_64-apple-macos13.0 Tools/screenshots.swift Sources/App/Icon.swift -o /tmp/shots
+          /tmp/shots none "$PWD/out"
+          for f in out/icon-classic-*.png; do echo "PNG $(basename "$f") $(base64 -i "$f" | tr -d '\n')"; done
+  no-xcode:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Install the released app without developer tools
+        run: |
+          sudo mkdir /private/hidden
+          for x in /Applications/Xcode*.app /Library/Developer/CommandLineTools; do sudo mv "$x" /private/hidden/ || true; done
+          sudo xcode-select --reset || true
+          echo "== developer tools"; ls -d /Applications/Xcode* /Library/Developer/CommandLineTools || true
+          xcode-select -p || true
+          /usr/bin/xcrun --find swiftc || true
+          sw_vers; uname -m
+          mkdir /tmp/dl && cd /tmp/dl
+          curl -sSfL -o a.zip https://github.com/CORAM2d/FishCharge/releases/download/v1.18.3/FishCharge-1.18.3.zip
+          /usr/bin/ditto -x -k a.zip .
+          /usr/bin/codesign --verify --deep --strict FishCharge.app && echo "codesign ok"
+          sudo /bin/bash FishCharge.app/Contents/Resources/service.sh install "$PWD/FishCharge.app" "$USER" && echo "service install ok"
+          sleep 8
+          sudo launchctl print system/local.fishcharge.helper | grep -E "state|pid|last exit" || true
+          sudo tail -n 20 /var/log/fishcharge.log || true
+          /usr/bin/open /Applications/FishCharge.app
+          sleep 8
+          pgrep -lf FishCharge && echo "app running"

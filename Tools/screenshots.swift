@@ -17,6 +17,9 @@ struct Screenshots {
             ("classic-battery", IconState(percent: 85, classic: true)),
             ("classic-charging", IconState(percent: 85, pluggedIn: true, classic: true)),
             ("classic-hold", IconState(percent: 85, pluggedIn: true, classic: true, limitReached: true)),
+            ("classic-yellow-battery", IconState(percent: 45, lowPower: true, classic: true)),
+            ("classic-yellow-charging", IconState(percent: 45, lowPower: true, pluggedIn: true, classic: true)),
+            ("classic-yellow-hold", IconState(percent: 85, lowPower: true, pluggedIn: true, classic: true, limitReached: true)),
         ]
         for (name, state) in icons { try drawIcon(state, to: "icon-\(name).png") }
 
