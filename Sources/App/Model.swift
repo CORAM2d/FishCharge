@@ -17,6 +17,13 @@ enum Message {
     }
 }
 
+/// Почему значка программы не видно в строке меню.
+enum IconProblem {
+    case noRoom, switchedOff
+
+    func text(_ s: Strings) -> String { self == .noRoom ? s.iconNoRoom : s.iconSwitchedOff }
+}
+
 enum UpdateStatus {
     case idle, checking, upToDate
     case available(String), downloading(String), ready(String), failed(String)
@@ -50,7 +57,8 @@ final class Model: ObservableObject {
     @Published var battery: BatteryState?
     @Published var helper: HelperStatus?
     @Published var setupNeeded = Demo.current == nil && Installer.isNeeded
-    @Published var iconHidden = false       // значок не поместился в строке меню
+    @Published var installing = false       // macOS спрашивает пароль, программа ждёт ответа
+    @Published var iconProblem: IconProblem?
 
     let telegram = TelegramLink()
     let energy = EnergyMeter()

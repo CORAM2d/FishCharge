@@ -87,6 +87,7 @@ struct Strings {
     let version: String
     let setupTitle: (String) -> String
     let setupBody: String
+    let setupWaiting: String
     let setupInstall: String
     let later: String
     let setupPrompt: String
@@ -145,7 +146,8 @@ struct Strings {
     let energyMenu: (String, String) -> String
     let unitWh: String
     let unitKWh: String
-    let iconHidden: String
+    let iconNoRoom: String
+    let iconSwitchedOff: String
 }
 
 extension Strings {
@@ -198,6 +200,7 @@ extension Strings {
         version: "Version",
         setupTitle: { "Install FishCharge \($0)?" },
         setupBody: "FishCharge will be copied to Applications, and the service that controls charging will be installed or updated. macOS will ask for an administrator password.",
+        setupWaiting: "Enter the administrator password in the macOS window. Installation then takes a few seconds. If that window does not appear within a minute, restart your Mac and open FishCharge again.",
         setupInstall: "Install",
         later: "Later",
         setupPrompt: "FishCharge wants to install the charging service.",
@@ -256,7 +259,8 @@ extension Strings {
         energyMenu: { "Energy, \($1): \($0)" },
         unitWh: "Wh",
         unitKWh: "kWh",
-        iconHidden: "There is no room for the FishCharge icon in the menu bar. Quit other apps that show icons there and it will appear. To open this window again, just open FishCharge once more."
+        iconNoRoom: "There is no room for the FishCharge icon in the menu bar. Quit other apps that show icons there and it will appear. To open this window again, just open FishCharge once more.",
+        iconSwitchedOff: "The FishCharge icon is switched off in the menu bar. Turn it on in System Settings → Menu Bar. To open this window again, just open FishCharge once more."
     )
 
     static let pl = Strings(
@@ -308,6 +312,7 @@ extension Strings {
         version: "Wersja",
         setupTitle: { "Zainstalować FishCharge \($0)?" },
         setupBody: "FishCharge zostanie skopiowany do folderu Aplikacje, a usługa sterująca ładowaniem zostanie zainstalowana lub zaktualizowana. macOS poprosi o hasło administratora.",
+        setupWaiting: "Wpisz hasło administratora w oknie macOS. Potem instalacja potrwa kilka sekund. Jeśli to okno nie pojawi się w ciągu minuty, uruchom Maca ponownie i znów otwórz FishCharge.",
         setupInstall: "Zainstaluj",
         later: "Później",
         setupPrompt: "FishCharge chce zainstalować usługę ładowania.",
@@ -366,7 +371,8 @@ extension Strings {
         energyMenu: { "Energia, \($1): \($0)" },
         unitWh: "Wh",
         unitKWh: "kWh",
-        iconHidden: "Ikona FishCharge nie mieści się na pasku menu. Zamknij inne aplikacje, które mają tam ikony, a się pojawi. Aby znów otworzyć to okno, uruchom FishCharge jeszcze raz."
+        iconNoRoom: "Ikona FishCharge nie mieści się na pasku menu. Zamknij inne aplikacje, które mają tam ikony, a się pojawi. Aby znów otworzyć to okno, uruchom FishCharge jeszcze raz.",
+        iconSwitchedOff: "Ikona FishCharge jest wyłączona na pasku menu. Włącz ją w sekcji Ustawienia systemowe → Pasek menu. Aby znów otworzyć to okno, uruchom FishCharge jeszcze raz."
     )
 
     static let es = Strings(
@@ -418,6 +424,7 @@ extension Strings {
         version: "Versión",
         setupTitle: { "¿Instalar FishCharge \($0)?" },
         setupBody: "FishCharge se copiará en Aplicaciones y se instalará o actualizará el servicio que controla la carga. macOS pedirá una contraseña de administrador.",
+        setupWaiting: "Escribe la contraseña de administrador en la ventana de macOS. Después, la instalación tarda unos segundos. Si esa ventana no aparece en un minuto, reinicia el Mac y abre FishCharge otra vez.",
         setupInstall: "Instalar",
         later: "Más tarde",
         setupPrompt: "FishCharge quiere instalar el servicio de carga.",
@@ -476,7 +483,8 @@ extension Strings {
         energyMenu: { "Energía, \($1): \($0)" },
         unitWh: "Wh",
         unitKWh: "kWh",
-        iconHidden: "El icono de FishCharge no cabe en la barra de menús. Cierra otras apps que tengan iconos allí y aparecerá. Para volver a abrir esta ventana, abre FishCharge otra vez."
+        iconNoRoom: "El icono de FishCharge no cabe en la barra de menús. Cierra otras apps que tengan iconos allí y aparecerá. Para volver a abrir esta ventana, abre FishCharge otra vez.",
+        iconSwitchedOff: "El icono de FishCharge está desactivado en la barra de menús. Actívalo en Ajustes del Sistema → Barra de menús. Para volver a abrir esta ventana, abre FishCharge otra vez."
     )
 
     static let ja = Strings(
@@ -528,6 +536,7 @@ extension Strings {
         version: "バージョン",
         setupTitle: { "FishCharge \($0)をインストールしますか？" },
         setupBody: "FishChargeを「アプリケーション」にコピーし、充電を制御するサービスをインストールまたは更新します。macOSが管理者のパスワードを求めます。",
+        setupWaiting: "macOSのウインドウに管理者のパスワードを入力してください。その後、インストールは数秒で終わります。1分たってもウインドウが表示されない場合は、Macを再起動してFishChargeをもう一度開いてください。",
         setupInstall: "インストール",
         later: "あとで",
         setupPrompt: "FishChargeが充電サービスをインストールしようとしています。",
@@ -586,7 +595,8 @@ extension Strings {
         energyMenu: { "消費電力量（\($1)）：\($0)" },
         unitWh: "Wh",
         unitKWh: "kWh",
-        iconHidden: "メニューバーにFishChargeのアイコンを表示する場所がありません。アイコンを表示しているほかのアプリを終了すると表示されます。このウインドウは、FishChargeをもう一度開くと表示できます。"
+        iconNoRoom: "メニューバーにFishChargeのアイコンを表示する場所がありません。アイコンを表示しているほかのアプリを終了すると表示されます。このウインドウは、FishChargeをもう一度開くと表示できます。",
+        iconSwitchedOff: "メニューバーのFishChargeのアイコンがオフになっています。「システム設定」→「メニューバー」でオンにしてください。このウインドウは、FishChargeをもう一度開くと表示できます。"
     )
 
     static let ru = Strings(
@@ -638,6 +648,7 @@ extension Strings {
         version: "Версия",
         setupTitle: { "Установить FishCharge \($0)?" },
         setupBody: "Программа скопируется в папку «Программы», а служба, которая управляет зарядкой, установится или обновится. macOS попросит пароль администратора.",
+        setupWaiting: "Введите пароль администратора в окне macOS, после этого установка займёт несколько секунд. Если окно не появится за минуту, перезагрузите Mac и снова откройте FishCharge.",
         setupInstall: "Установить",
         later: "Позже",
         setupPrompt: "FishCharge хочет установить службу зарядки.",
@@ -696,6 +707,7 @@ extension Strings {
         energyMenu: { "Энергия, \($1): \($0)" },
         unitWh: "Вт·ч",
         unitKWh: "кВт·ч",
-        iconHidden: "Значок FishCharge не поместился в строке меню. Закройте другие программы со значками, и он появится. Чтобы снова открыть это окно, запустите FishCharge ещё раз."
+        iconNoRoom: "Значок FishCharge не поместился в строке меню. Закройте другие программы со значками, и он появится. Чтобы снова открыть это окно, запустите FishCharge ещё раз.",
+        iconSwitchedOff: "Значок FishCharge выключен в строке меню. Включите его в «Системные настройки» → «Строка меню». Чтобы снова открыть это окно, запустите FishCharge ещё раз."
     )
 }

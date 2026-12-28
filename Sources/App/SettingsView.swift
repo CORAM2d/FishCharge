@@ -17,7 +17,7 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            if model.iconHidden { Text(s.iconHidden) }
+            if let problem = model.iconProblem { Text(problem.text(s)) }
             Section(s.sectionCharging) {
                 Toggle(s.limitCharging, isOn: $model.config.enabled)
                 VStack(alignment: .leading) {

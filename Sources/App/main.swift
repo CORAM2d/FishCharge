@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var window: NSWindow?
     var setupWindow: NSWindow?
     var timer: Timer?
+    private let started = Date()
 
     let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -289,11 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Предлагает установить программу и службу или восстановить их.
     @objc func offerSetup() {
         if let open = setupWindow, open.isVisible { return bringToFront(open) }
-        let view = SetupView(strings: model.strings,
-                             install: { [weak self] in
-                                 self?.setupWindow?.close()
-                                 self?.fromRunLoop { $0.install() }     // окно успевает закрыться
-                             },
+        let view = SetupView(model: model, install: { [weak self] in self?.startInstall() },
                              later: { [weak self] in self?.setupWindow?.close() })
         let content = NSHostingController(rootView: view)
         let w = NSWindow(contentViewController: content)
@@ -308,12 +305,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         bringToFront(w)
     }
 
-    // Окно с паролем показывает macOS.
+    /// Пока macOS спрашивает пароль, программа стоит. Окно остаётся на экране, и надпись в нём объясняет, чего ждать.
+    private func startInstall() {
+        guard !model.installing else { return }
+        model.installing = true
+        // Надпись должна появиться раньше, чем программа остановится.
+        Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in self?.install() }
+    }
+
     private func install() {
         let s = model.strings
-        switch Installer.install(prompt: s.setupPrompt) {
+        let outcome = Installer.install(prompt: s.setupPrompt)
+        model.installing = false
+        switch outcome {
         case .cancelled:
-            break
+            if let setupWindow { bringToFront(setupWindow) }
         case .failed(let details):
             showError(s.setupFailed, details)
         case .done:
@@ -322,7 +328,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 return
             }
             model.message = nil
-            fromRunLoop { $0.openSettings() }
+            setupWindow?.close()
+            openSettings()
         }
         model.setupNeeded = Installer.isNeeded
         refresh()
@@ -380,7 +387,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.refresh()
         model.energy.tick()
         updateAutomatically()
-        if model.iconHidden != iconHidden { model.iconHidden = iconHidden }
+        let problem = iconProblem
+        if model.iconProblem != problem { model.iconProblem = problem }
         let s = model.strings
         energyItem.isHidden = !model.energy.showInMenu
         let period = model.energy.periodText(model.language)
@@ -413,11 +421,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                        askAtHalf: model.askAtHalf)
     }
 
-    /// Значку не хватило места: он за вырезом экрана или за его краем. Скрытая строка меню сюда не относится.
-    private var iconHidden: Bool {
-        guard Demo.current == nil, let icon = statusItem.button?.window, let screen = icon.screen ?? NSScreen.screens.first,
-              icon.frame.midY > screen.frame.midY else { return false }     // macOS ещё не поставила значок на место
-        return icon.frame.minX < screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX
+    /// Почему значка не видно. Скрытая строка меню сюда не относится.
+    private var iconProblem: IconProblem? {
+        guard Demo.current == nil, let icon = statusItem.button?.window else { return nil }
+        // Новый значок сначала стоит под нижним краем экрана. Если он там и остался, его выключили в настройках macOS.
+        if icon.screen == nil, icon.frame.maxY <= 0 {
+            guard #available(macOS 26, *) else { return nil }
+            return Date().timeIntervalSince(started) > 4 ? .switchedOff : nil
+        }
+        // Значок, которому не хватило места, macOS ставит за вырез экрана или за его левый край.
+        guard let screen = icon.screen ?? NSScreen.screens.first, icon.frame.midY > screen.frame.midY else { return nil }
+        return icon.frame.minX < screen.auxiliaryTopRightArea?.minX ?? screen.frame.minX ? .noRoom : nil
     }
 
     @objc func toggleLowPower() {
