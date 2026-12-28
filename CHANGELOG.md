@@ -4,7 +4,7 @@
 - Opening FishCharge by hand always shows a window: the offer to install it, or settings. Before, when the icon was not visible in the menu bar, it looked as if the app had not started.
 - The first start no longer waits for the macOS icon service. When that service did not respond, neither a window nor the icon appeared.
 - The installation window stays on the screen while macOS asks for the password, and you can try again if you cancel.
-- When there is no room for the icon in the menu bar, or it is switched off in macOS settings, FishCharge settings explain what to do.
+- When there is no room for the icon in the menu bar, or it is switched off in macOS 26 settings, FishCharge settings explain what to do.
 - In automatic mode FishCharge also checks for updates at every start, not only once a day. Installation waits while the settings window is open.
 - ⌘V, ⌘C, ⌘A and ⌘W now work in settings, so you can paste the Telegram token from the keyboard.
 - Not yet confirmed on a real MacBook: the first start and the hint about the icon.
