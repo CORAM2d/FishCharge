@@ -145,6 +145,7 @@ struct Strings {
     let energyMenu: (String, String) -> String
     let unitWh: String
     let unitKWh: String
+    let iconHidden: String
 }
 
 extension Strings {
@@ -214,7 +215,7 @@ extension Strings {
         updateMode: "Update FishCharge",
         updateAuto: "Automatically",
         updateManual: "Manually",
-        updateAutoHint: "Checks GitHub once a day and installs new versions. If the charging service has changed, macOS will ask for a password.",
+        updateAutoHint: "Checks GitHub at every start and once a day, and installs new versions. If the charging service has changed, macOS will ask for a password.",
         updateManualHint: "FishCharge looks for new versions only when you click the button.",
         checkUpdates: "Check for Updates…",
         installUpdate: { "Install Version \($0)…" },
@@ -254,7 +255,8 @@ extension Strings {
         energyDone: "Done",
         energyMenu: { "Energy, \($1): \($0)" },
         unitWh: "Wh",
-        unitKWh: "kWh"
+        unitKWh: "kWh",
+        iconHidden: "There is no room for the FishCharge icon in the menu bar. Quit other apps that show icons there and it will appear. To open this window again, just open FishCharge once more."
     )
 
     static let pl = Strings(
@@ -323,7 +325,7 @@ extension Strings {
         updateMode: "Uaktualnianie FishCharge",
         updateAuto: "Automatycznie",
         updateManual: "Ręcznie",
-        updateAutoHint: "Raz dziennie sprawdza GitHub i instaluje nowe wersje. Jeśli zmieniła się usługa ładowania, macOS poprosi o hasło.",
+        updateAutoHint: "Sprawdza GitHub przy każdym uruchomieniu i raz dziennie oraz instaluje nowe wersje. Jeśli zmieniła się usługa ładowania, macOS poprosi o hasło.",
         updateManualHint: "FishCharge szuka nowych wersji tylko po kliknięciu przycisku.",
         checkUpdates: "Sprawdź uaktualnienia…",
         installUpdate: { "Zainstaluj wersję \($0)…" },
@@ -363,7 +365,8 @@ extension Strings {
         energyDone: "Gotowe",
         energyMenu: { "Energia, \($1): \($0)" },
         unitWh: "Wh",
-        unitKWh: "kWh"
+        unitKWh: "kWh",
+        iconHidden: "Ikona FishCharge nie mieści się na pasku menu. Zamknij inne aplikacje, które mają tam ikony, a się pojawi. Aby znów otworzyć to okno, uruchom FishCharge jeszcze raz."
     )
 
     static let es = Strings(
@@ -432,7 +435,7 @@ extension Strings {
         updateMode: "Actualizar FishCharge",
         updateAuto: "Automáticamente",
         updateManual: "Manualmente",
-        updateAutoHint: "Comprueba GitHub una vez al día e instala las versiones nuevas. Si el servicio de carga ha cambiado, macOS pedirá una contraseña.",
+        updateAutoHint: "Comprueba GitHub en cada inicio y una vez al día, e instala las versiones nuevas. Si el servicio de carga ha cambiado, macOS pedirá una contraseña.",
         updateManualHint: "FishCharge busca versiones nuevas solo cuando pulsas el botón.",
         checkUpdates: "Buscar actualizaciones…",
         installUpdate: { "Instalar la versión \($0)…" },
@@ -472,7 +475,8 @@ extension Strings {
         energyDone: "Listo",
         energyMenu: { "Energía, \($1): \($0)" },
         unitWh: "Wh",
-        unitKWh: "kWh"
+        unitKWh: "kWh",
+        iconHidden: "El icono de FishCharge no cabe en la barra de menús. Cierra otras apps que tengan iconos allí y aparecerá. Para volver a abrir esta ventana, abre FishCharge otra vez."
     )
 
     static let ja = Strings(
@@ -541,7 +545,7 @@ extension Strings {
         updateMode: "FishChargeのアップデート",
         updateAuto: "自動",
         updateManual: "手動",
-        updateAutoHint: "1日1回GitHubを確認し、新しいバージョンをインストールします。充電サービスに変更がある場合は、macOSがパスワードを求めます。",
+        updateAutoHint: "起動するたびに、その後は1日1回GitHubを確認し、新しいバージョンをインストールします。充電サービスに変更がある場合は、macOSがパスワードを求めます。",
         updateManualHint: "ボタンをクリックしたときだけ新しいバージョンを確認します。",
         checkUpdates: "アップデートを確認…",
         installUpdate: { "バージョン\($0)をインストール…" },
@@ -581,7 +585,8 @@ extension Strings {
         energyDone: "完了",
         energyMenu: { "消費電力量（\($1)）：\($0)" },
         unitWh: "Wh",
-        unitKWh: "kWh"
+        unitKWh: "kWh",
+        iconHidden: "メニューバーにFishChargeのアイコンを表示する場所がありません。アイコンを表示しているほかのアプリを終了すると表示されます。このウインドウは、FishChargeをもう一度開くと表示できます。"
     )
 
     static let ru = Strings(
@@ -650,7 +655,7 @@ extension Strings {
         updateMode: "Обновлять FishCharge",
         updateAuto: "Автоматически",
         updateManual: "Вручную",
-        updateAutoHint: "Раз в день проверяет GitHub и устанавливает новые версии. Если изменилась служба зарядки, macOS попросит пароль.",
+        updateAutoHint: "Проверяет GitHub при каждом запуске и раз в день и устанавливает новые версии. Если изменилась служба зарядки, macOS попросит пароль.",
         updateManualHint: "FishCharge ищет новые версии только по нажатию кнопки.",
         checkUpdates: "Проверить обновления…",
         installUpdate: { "Установить версию \($0)…" },
@@ -690,6 +695,7 @@ extension Strings {
         energyDone: "Готово",
         energyMenu: { "Энергия, \($1): \($0)" },
         unitWh: "Вт·ч",
-        unitKWh: "кВт·ч"
+        unitKWh: "кВт·ч",
+        iconHidden: "Значок FishCharge не поместился в строке меню. Закройте другие программы со значками, и он появится. Чтобы снова открыть это окно, запустите FishCharge ещё раз."
     )
 }

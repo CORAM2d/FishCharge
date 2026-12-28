@@ -23,7 +23,7 @@
 - **Notifications** when the limit is reached and when the battery drops to 20%.
 - **Telegram:** a copy of every notification through your own bot.
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
-- **Updates from GitHub:** automatically once a day or manually, with a button. Choose the mode in settings.
+- **Updates from GitHub:** automatically at every start and once a day, or manually, with a button. Choose the mode in settings.
 - **Energy use:** how much energy the whole Mac has used today or in any period.
 - **Launch at login.**
 - **Interface languages:** English, Polish, Spanish, Japanese and Russian.
@@ -62,12 +62,14 @@ The classic icon has no fish and follows macOS: white or black normally, yellow 
 3. Open `FishCharge.app`.
 4. The first time, macOS will block the app because it is not signed with a paid Apple Developer certificate. Click **Done**, not “Move to Trash”.
 5. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Enter your password and confirm. The button is shown for about an hour after you try to open the app.
-6. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service and restarts. Then allow notifications.
+6. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service, restarts and opens its settings. Then allow notifications.
 7. Turn on launch at login in FishCharge settings, and set the built-in limit in macOS battery settings to 100% so the two limits don’t conflict.
 
 Steps 4 and 5 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
 
-**Update:** FishCharge 1.6 and later finds new versions itself. In automatic mode it checks once a day and installs them; in manual mode choose **Check for Updates…**. macOS asks for the password only when the charging service has changed. From 1.5 or earlier, quit FishCharge, download the new version as in step 2, open it and click **Install**.
+**No icon in the menu bar?** Open FishCharge again and its settings window will appear. The icon may be hidden behind the camera notch or, on macOS 26 and later, switched off in **System Settings → Menu Bar**.
+
+**Update:** FishCharge 1.6 and later finds new versions itself. In automatic mode it checks at every start and once a day and installs them; in manual mode choose **Check for Updates…**. macOS asks for the password only when the charging service has changed. From 1.5 or earlier, quit FishCharge, download the new version as in step 2, open it and click **Install**.
 
 **Check:** set the limit slightly below the current charge and plug in the cable. The menu should say that charging has stopped.
 

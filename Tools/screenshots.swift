@@ -61,6 +61,7 @@ struct Screenshots {
     }
 
     /// Значок рисует код самой программы, в шесть раз крупнее, на цвете светлой строки меню.
+    /// Одноцветный значок macOS красит чёрным с непрозрачностью 0,85.
     static func drawIcon(_ state: IconState, to name: String) throws {
         let icon = statusIcon(state, description: "")
         let margin: CGFloat = 2, scale: CGFloat = 6
@@ -73,7 +74,8 @@ struct Screenshots {
         NSGraphicsContext.current = context
         NSColor(white: 0.925, alpha: 1).setFill()
         NSRect(origin: .zero, size: size).fill()
-        icon.draw(in: NSRect(x: margin * scale, y: margin * scale, width: icon.size.width * scale, height: icon.size.height * scale))
+        icon.draw(in: NSRect(x: margin * scale, y: margin * scale, width: icon.size.width * scale, height: icon.size.height * scale),
+                  from: .zero, operation: .sourceOver, fraction: icon.isTemplate ? 0.85 : 1)
         NSGraphicsContext.restoreGraphicsState()
         guard let png = bitmap.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
         try png.write(to: folder.appendingPathComponent(name))

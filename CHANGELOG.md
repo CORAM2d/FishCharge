@@ -1,5 +1,13 @@
 # What’s new
 
+## 1.19.1
+- Opening FishCharge by hand always shows a window: the offer to install it, or settings. Before, when the icon did not fit in the menu bar, it looked as if the app had not started.
+- The first start no longer waits for the macOS icon service. When that service did not respond, neither a window nor the icon appeared.
+- When there is no room for the icon in the menu bar, settings explain what to do.
+- In automatic mode FishCharge also checks for updates at every start, not only once a day. Installation waits while the settings window is open.
+- ⌘V, ⌘C, ⌘A and ⌘W now work in settings, so you can paste the Telegram token from the keyboard.
+- Not yet confirmed on a real MacBook: the first start and the hint about the icon.
+
 ## 1.18.3
 - Classic icon: a bolt instead of the plug. It is shown while the charger is connected and turns green when the battery reaches your limit, or 100% if the limit is off.
 - Not yet confirmed on a real MacBook: the green bolt.
