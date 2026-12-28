@@ -30,18 +30,20 @@
 
 ## Ikona
 
-| Wygląd | Ikona | Niskie zużycie energii | Zasilanie |
-|:---:|---|---|---|
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Zielona bateria, czarna rybka"> | z rybką | wyłączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Zielona bateria, czerwona rybka"> | z rybką | wyłączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | z rybką | włączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | z rybką | włączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna | wyłączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna | wyłączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z zieloną błyskawicą"> | klasyczna | wyłączone | ładowarka podłączona, limit osiągnięty |
-| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Klasyczna żółta bateria bez rybki"> | klasyczna | włączone | z baterii |
-| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Klasyczna żółta bateria z błyskawicą"> | klasyczna | włączone | ładowarka podłączona |
-| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Klasyczna żółta bateria z zieloną błyskawicą"> | klasyczna | włączone | ładowarka podłączona, limit osiągnięty |
+| Wygląd | Niskie zużycie energii | Zasilanie |
+|:---:|---|---|
+| | **Z rybką** | |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Zielona bateria, czarna rybka"> | wyłączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Zielona bateria, czerwona rybka"> | wyłączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | włączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | włączone | ładowarka podłączona |
+| | **Klasyczna** | |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | wyłączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | wyłączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z zieloną błyskawicą"> | wyłączone | ładowarka podłączona, limit osiągnięty |
+| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Klasyczna żółta bateria bez rybki"> | włączone | z baterii |
+| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Klasyczna żółta bateria z błyskawicą"> | włączone | ładowarka podłączona |
+| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Klasyczna żółta bateria z zieloną błyskawicą"> | włączone | ładowarka podłączona, limit osiągnięty |
 
 Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Gdy ładowarka jest podłączona, widać błyskawicę. Inaczej niż w macOS błyskawica zmienia kolor na zielony, gdy bateria osiągnie limit. Klasyczną ikonę włącza się w ustawieniach.
 

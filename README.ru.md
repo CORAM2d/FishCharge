@@ -30,18 +30,20 @@
 
 ## Значок
 
-| Вид | Значок | Энергосбережение | Питание |
-|:---:|---|---|---|
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Зелёная батарея, чёрная рыбка"> | с рыбкой | выключено | от батареи |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Зелёная батарея, красная рыбка"> | с рыбкой | выключено | подключена зарядка |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | с рыбкой | включено | от батареи |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | с рыбкой | включено | подключена зарядка |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | классический | выключено | от батареи |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | классический | выключено | подключена зарядка |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Классическая батарея с зелёной молнией"> | классический | выключено | зарядка подключена, лимит достигнут |
-| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Классическая жёлтая батарея без рыбки"> | классический | включено | от батареи |
-| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Классическая жёлтая батарея с молнией"> | классический | включено | подключена зарядка |
-| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Классическая жёлтая батарея с зелёной молнией"> | классический | включено | зарядка подключена, лимит достигнут |
+| Вид | Энерго&shy;сбережение | Питание |
+|:---:|---|---|
+| | **С рыбкой** | |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Зелёная батарея, чёрная рыбка"> | выключено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Зелёная батарея, красная рыбка"> | выключено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Жёлтая батарея, чёрная рыбка"> | включено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Жёлтая батарея, красная рыбка"> | включено | подключена зарядка |
+| | **Классический** | |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Классическая чёрная батарея без рыбки"> | выключено | от батареи |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Классическая батарея с молнией"> | выключено | подключена зарядка |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Классическая батарея с зелёной молнией"> | выключено | зарядка подключена, лимит достигнут |
+| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Классическая жёлтая батарея без рыбки"> | включено | от батареи |
+| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Классическая жёлтая батарея с молнией"> | включено | подключена зарядка |
+| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Классическая жёлтая батарея с зелёной молнией"> | включено | зарядка подключена, лимит достигнут |
 
 Классический значок без рыбки окрашивается как в macOS: обычно белый или чёрный, жёлтый при энергосбережении, красный, когда macOS сообщает о низком заряде. Пока подключена зарядка, на нём видна молния. В отличие от macOS, молния становится зелёной, когда заряд достигает лимита. Классический значок включается в настройках.
 
