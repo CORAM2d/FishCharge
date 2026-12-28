@@ -8,6 +8,13 @@ cd "$(dirname "$0")/.."
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-xcrun swiftc -swift-version 5 -parse-as-library -target arm64-apple-macos13.0 \
+APP="$PWD/build/FishCharge.app"
+ARCH="$(uname -m)"
+if [[ "$ARCH" != arm64 ]]; then
+  # На Mac с Intel готовая программа не запустится, поэтому снимаем её копию из того же кода.
+  FISHCHARGE_ARCH="$ARCH" bash build.sh "$WORK/app"
+  APP="$WORK/app/FishCharge.app"
+fi
+xcrun swiftc -swift-version 5 -parse-as-library -target "$ARCH-apple-macos13.0" \
   Tools/screenshots.swift Sources/App/Icon.swift -o "$WORK/screenshots"
-"$WORK/screenshots" "$PWD/build/FishCharge.app" "$OUT"
+"$WORK/screenshots" "$APP" "$OUT"
