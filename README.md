@@ -30,17 +30,20 @@
 
 ## Icon
 
-| Look | Low Power Mode | Power |
-|:---:|---|---|
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Green battery, black fish"> | off | on battery |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Green battery, red fish"> | off | charger connected |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | on | on battery |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | on | charger connected |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic, off | on battery |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic, off | charger connected |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Classic battery with a green bolt"> | classic, off | charger connected, limit reached |
+| Look | Icon | Low Power Mode | Power |
+|:---:|---|---|---|
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Green battery, black fish"> | with fish | off | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Green battery, red fish"> | with fish | off | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Yellow battery, black fish"> | with fish | on | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Yellow battery, red fish"> | with fish | on | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Classic black battery without fish"> | classic | off | on battery |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Classic battery with a bolt"> | classic | off | charger connected |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Classic battery with a green bolt"> | classic | off | charger connected, limit reached |
+| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Classic yellow battery without fish"> | classic | on | on battery |
+| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Classic yellow battery with a bolt"> | classic | on | charger connected |
+| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Classic yellow battery with a green bolt"> | classic | on | charger connected, limit reached |
 
-The classic icon has no fish and follows macOS: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. Unlike macOS, the bolt turns green when the battery reaches the limit. Turn it on in settings.
+The classic icon has no fish and follows macOS: white or black normally, yellow in Low Power Mode, red when macOS reports a low battery. While the charger is connected, it shows a bolt. Unlike macOS, the bolt turns green when the battery reaches the limit. Turn the classic icon on in settings.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-en.png" alt="FishCharge menu with sample battery data">
@@ -52,23 +55,23 @@ The classic icon has no fish and follows macOS: white or black normally, yellow 
 
 ## Installation
 
-Terminal is not needed.
+1. **Check whether you need Xcode.** For the ready-made app you need neither Xcode nor Terminal: go to step 2. Only if you want to build FishCharge from source code, first install Apple’s developer tools with `xcode-select --install` and follow [Build from source](#build-from-source).
+2. Download `FishCharge-….zip` from [Releases](../../releases/latest) and double-click it to unzip. Do not choose “Source code”: it does not contain the ready-made app.
+3. Open `FishCharge.app`.
+4. The first time, macOS will block the app because it is not signed with a paid Apple Developer certificate. Click **Done**, not “Move to Trash”.
+5. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Enter your password and confirm. The button is shown for about an hour after you try to open the app.
+6. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service and restarts. Then allow notifications.
+7. Turn on launch at login in FishCharge settings, and set the built-in limit in macOS battery settings to 100% so the two limits don’t conflict.
 
-1. Download `FishCharge-….zip` from [Releases](../../releases/latest) and double-click it to unzip.
-2. Open `FishCharge.app`.
-3. The first time, macOS will block the app because it is not signed with a paid Apple Developer certificate. Click **Done**, not “Move to Trash”.
-4. Open **System Settings → Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Enter your password and confirm. The button is shown for about an hour after you try to open the app.
-5. FishCharge will offer to install itself. Click **Install** and enter your administrator password in the system window. The app copies itself to Applications, installs the charging service and restarts. Then allow notifications.
-6. Turn on launch at login in FishCharge settings, and set the built-in limit in macOS battery settings to 100% so the two limits don’t conflict.
+Steps 4 and 5 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
 
-Steps 3 and 4 follow [Apple’s instructions](https://support.apple.com/guide/mac-help/mh40616/mac). Do this only for apps you trust: the full source code of FishCharge is in this repository.
-
-**Update:** FishCharge 1.6 and later finds new versions itself. In automatic mode it checks once a day and installs them; in manual mode choose **Check for Updates…**. macOS asks for the password only when the charging service has changed. From 1.5 or earlier, quit FishCharge, download the new version as in step 1, open it and click **Install**.
+**Update:** FishCharge 1.6 and later finds new versions itself. In automatic mode it checks once a day and installs them; in manual mode choose **Check for Updates…**. macOS asks for the password only when the charging service has changed. From 1.5 or earlier, quit FishCharge, download the new version as in step 2, open it and click **Install**.
 
 **Check:** set the limit slightly below the current charge and plug in the cable. The menu should say that charging has stopped.
 
 **Uninstall:** choose **Uninstall FishCharge…** in settings. It removes both the service and the app.
 
+<a id="build-from-source"></a>
 <details>
 <summary><b>Build from source</b></summary>
 

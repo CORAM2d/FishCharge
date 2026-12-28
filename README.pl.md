@@ -30,17 +30,20 @@
 
 ## Ikona
 
-| Wygląd | Niskie zużycie energii | Zasilanie |
-|:---:|---|---|
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Zielona bateria, czarna rybka"> | wyłączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Zielona bateria, czerwona rybka"> | wyłączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | włączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | włączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna, wyłączone | z baterii |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna, wyłączone | ładowarka podłączona |
-| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z zieloną błyskawicą"> | klasyczna, wyłączone | ładowarka podłączona, limit osiągnięty |
+| Wygląd | Ikona | Niskie zużycie energii | Zasilanie |
+|:---:|---|---|---|
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-battery.png" width="66" alt="Zielona bateria, czarna rybka"> | z rybką | wyłączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-green-charging.png" width="66" alt="Zielona bateria, czerwona rybka"> | z rybką | wyłączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-battery.png" width="66" alt="Żółta bateria, czarna rybka"> | z rybką | włączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-yellow-charging.png" width="66" alt="Żółta bateria, czerwona rybka"> | z rybką | włączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-battery.png" width="66" alt="Klasyczna czarna bateria bez rybki"> | klasyczna | wyłączone | z baterii |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-charging.png" width="66" alt="Klasyczna bateria z błyskawicą"> | klasyczna | wyłączone | ładowarka podłączona |
+| <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/icon-classic-hold.png" width="66" alt="Klasyczna bateria z zieloną błyskawicą"> | klasyczna | wyłączone | ładowarka podłączona, limit osiągnięty |
+| <img src="docs/icon-classic-yellow-battery.png" width="66" alt="Klasyczna żółta bateria bez rybki"> | klasyczna | włączone | z baterii |
+| <img src="docs/icon-classic-yellow-charging.png" width="66" alt="Klasyczna żółta bateria z błyskawicą"> | klasyczna | włączone | ładowarka podłączona |
+| <img src="docs/icon-classic-yellow-hold.png" width="66" alt="Klasyczna żółta bateria z zieloną błyskawicą"> | klasyczna | włączone | ładowarka podłączona, limit osiągnięty |
 
-Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Inaczej niż w macOS błyskawica zmienia kolor na zielony, gdy bateria osiągnie limit. Ikonę włącza się w ustawieniach.
+Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub czarna, żółta w trybie niskiego zużycia energii, a czerwona, gdy macOS zgłasza niski poziom baterii. Gdy ładowarka jest podłączona, widać błyskawicę. Inaczej niż w macOS błyskawica zmienia kolor na zielony, gdy bateria osiągnie limit. Klasyczną ikonę włącza się w ustawieniach.
 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/menu-pl.png" alt="Menu FishCharge z przykładowymi danymi baterii">
@@ -52,23 +55,23 @@ Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub cza
 
 ## Instalacja
 
-Terminal nie jest potrzebny.
+1. **Sprawdź, czy potrzebujesz Xcode.** Do gotowej aplikacji nie potrzeba ani Xcode, ani Terminala: przejdź do kroku 2. Tylko jeśli chcesz zbudować FishCharge z kodu źródłowego, najpierw zainstaluj narzędzia Apple poleceniem `xcode-select --install` i skorzystaj z sekcji [Kompilacja z kodu źródłowego](#build-from-source).
+2. Pobierz `FishCharge-….zip` z sekcji [Releases](../../releases/latest) i kliknij dwukrotnie, aby rozpakować. Nie wybieraj „Source code”: nie ma tam gotowej aplikacji.
+3. Otwórz `FishCharge.app`.
+4. Za pierwszym razem macOS zablokuje aplikację, ponieważ nie jest podpisana płatnym certyfikatem Apple Developer. Kliknij **Gotowe**, a nie przycisk przenoszenia do Kosza.
+5. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**. Wpisz hasło i potwierdź. Przycisk jest widoczny przez około godzinę od próby otwarcia aplikacji.
+6. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania i uruchomi się ponownie. Następnie zezwól na powiadomienia.
+7. W ustawieniach FishCharge włącz uruchamianie przy logowaniu, a w ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
 
-1. Pobierz `FishCharge-….zip` z sekcji [Releases](../../releases/latest) i kliknij dwukrotnie, aby rozpakować.
-2. Otwórz `FishCharge.app`.
-3. Za pierwszym razem macOS zablokuje aplikację, ponieważ nie jest podpisana płatnym certyfikatem Apple Developer. Kliknij **Gotowe**, a nie przycisk przenoszenia do Kosza.
-4. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**. Wpisz hasło i potwierdź. Przycisk jest widoczny przez około godzinę od próby otwarcia aplikacji.
-5. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania i uruchomi się ponownie. Następnie zezwól na powiadomienia.
-6. W ustawieniach FishCharge włącz uruchamianie przy logowaniu, a w ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
+Kroki 4 i 5 są zgodne z [instrukcją Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Rób tak tylko z aplikacjami, którym ufasz: cały kod źródłowy FishCharge jest w tym repozytorium.
 
-Kroki 3 i 4 są zgodne z [instrukcją Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Rób tak tylko z aplikacjami, którym ufasz: cały kod źródłowy FishCharge jest w tym repozytorium.
-
-**Aktualizacja:** FishCharge 1.6 i nowsze same znajdują nowe wersje. W trybie automatycznym sprawdzają raz dziennie i je instalują, a w ręcznym służy do tego przycisk **Sprawdź uaktualnienia…**. macOS prosi o hasło tylko wtedy, gdy zmieniła się usługa ładowania. Z wersji 1.5 lub starszej: zamknij FishCharge, pobierz nową wersję jak w kroku 1, otwórz ją i kliknij **Zainstaluj**.
+**Aktualizacja:** FishCharge 1.6 i nowsze same znajdują nowe wersje. W trybie automatycznym sprawdzają raz dziennie i je instalują, a w ręcznym służy do tego przycisk **Sprawdź uaktualnienia…**. macOS prosi o hasło tylko wtedy, gdy zmieniła się usługa ładowania. Z wersji 1.5 lub starszej: zamknij FishCharge, pobierz nową wersję jak w kroku 2, otwórz ją i kliknij **Zainstaluj**.
 
 **Sprawdzenie:** ustaw limit nieco poniżej bieżącego poziomu baterii i podłącz kabel. W menu powinna pojawić się informacja o zatrzymaniu ładowania.
 
 **Odinstalowanie:** wybierz w ustawieniach **Odinstaluj FishCharge…**. Usunie to usługę i aplikację.
 
+<a id="build-from-source"></a>
 <details>
 <summary><b>Kompilacja z kodu źródłowego</b></summary>
 
