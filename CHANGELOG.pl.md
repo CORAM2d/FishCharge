@@ -1,5 +1,14 @@
 # Co nowego
 
+## 1.19.1
+- Ręczne otwarcie FishCharge zawsze pokazuje okno: propozycję instalacji albo ustawienia. Wcześniej, gdy ikony nie było widać na pasku menu, wyglądało to tak, jakby aplikacja się nie uruchomiła.
+- Pierwsze uruchomienie nie czeka już na usługę ikon macOS. Gdy ta usługa nie odpowiadała, nie było widać ani okna, ani ikony.
+- Okno instalacji zostaje na ekranie, dopóki macOS pyta o hasło, a po anulowaniu można spróbować ponownie.
+- Gdy na pasku menu brakuje miejsca na ikonę albo jest ona wyłączona w ustawieniach macOS, ustawienia FishCharge podpowiadają, co zrobić.
+- W trybie automatycznym FishCharge sprawdza uaktualnienia także przy każdym uruchomieniu, a nie tylko raz dziennie. Dopóki okno ustawień jest otwarte, instalacja czeka.
+- W ustawieniach działają skróty ⌘V, ⌘C, ⌘A i ⌘W, więc token Telegrama można wkleić z klawiatury.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: pierwsze uruchomienie i podpowiedź o ikonie.
+
 ## 1.18.3
 - Klasyczna ikona: błyskawica zamiast wtyczki. Widać ją, gdy ładowarka jest podłączona, a gdy bateria osiągnie limit (lub 100%, jeśli limit jest wyłączony), zmienia kolor na zielony.
 - Jeszcze niepotwierdzone na prawdziwym MacBooku: zielona błyskawica.

@@ -23,7 +23,7 @@
 - **Powiadomienia** o osiągnięciu limitu i o spadku baterii do 20%.
 - **Telegram:** kopia każdego powiadomienia przez własnego bota.
 - **Tryb niskiego zużycia energii** można przełączać z menu ikony. Przy 50% baterii FishCharge zapyta, czy go włączyć.
-- **Uaktualnienia z GitHuba:** automatycznie raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach.
+- **Uaktualnienia z GitHuba:** automatycznie przy każdym uruchomieniu i raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach.
 - **Zużycie energii:** ile energii zużył cały Mac dzisiaj lub w dowolnym okresie.
 - **Uruchamianie przy logowaniu.**
 - **Języki interfejsu:** angielski, polski, hiszpański, japoński i rosyjski.
@@ -62,12 +62,14 @@ Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub cza
 3. Otwórz `FishCharge.app`.
 4. Za pierwszym razem macOS zablokuje aplikację, ponieważ nie jest podpisana płatnym certyfikatem Apple Developer. Kliknij **Gotowe**, a nie przycisk przenoszenia do Kosza.
 5. Otwórz **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**. Wpisz hasło i potwierdź. Przycisk jest widoczny przez około godzinę od próby otwarcia aplikacji.
-6. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania i uruchomi się ponownie. Następnie zezwól na powiadomienia.
+6. FishCharge zaproponuje instalację. Kliknij **Zainstaluj** i wpisz hasło administratora w oknie systemowym. Aplikacja skopiuje się do folderu Aplikacje, zainstaluje usługę ładowania, uruchomi się ponownie i otworzy ustawienia. W macOS 27 okno z hasłem ostrzega też, że Apple nie może zweryfikować aplikacji: powód jest ten sam co w kroku 4. Następnie zezwól na powiadomienia.
 7. W ustawieniach FishCharge włącz uruchamianie przy logowaniu, a w ustawieniach baterii macOS ustaw wbudowany limit na 100%, aby oba limity nie kolidowały ze sobą.
 
 Kroki 4 i 5 są zgodne z [instrukcją Apple](https://support.apple.com/guide/mac-help/mh40616/mac). Rób tak tylko z aplikacjami, którym ufasz: cały kod źródłowy FishCharge jest w tym repozytorium.
 
-**Aktualizacja:** FishCharge 1.6 i nowsze same znajdują nowe wersje. W trybie automatycznym sprawdzają raz dziennie i je instalują, a w ręcznym służy do tego przycisk **Sprawdź uaktualnienia…**. macOS prosi o hasło tylko wtedy, gdy zmieniła się usługa ładowania. Z wersji 1.5 lub starszej: zamknij FishCharge, pobierz nową wersję jak w kroku 2, otwórz ją i kliknij **Zainstaluj**.
+**Nie widać ikony na pasku menu?** Otwórz FishCharge jeszcze raz, a pojawi się okno ustawień. Ikona może być ukryta za wcięciem kamery albo, w macOS 26 i nowszych, wyłączona w **Ustawienia systemowe → Pasek menu**.
+
+**Aktualizacja:** FishCharge 1.6 i nowsze same znajdują nowe wersje. W trybie automatycznym sprawdzają przy każdym uruchomieniu i raz dziennie i je instalują, a w ręcznym służy do tego przycisk **Sprawdź uaktualnienia…**. macOS prosi o hasło tylko wtedy, gdy zmieniła się usługa ładowania. Z wersji 1.5 lub starszej: zamknij FishCharge, pobierz nową wersję jak w kroku 2, otwórz ją i kliknij **Zainstaluj**.
 
 **Sprawdzenie:** ustaw limit nieco poniżej bieżącego poziomu baterii i podłącz kabel. W menu powinna pojawić się informacja o zatrzymaniu ładowania.
 
