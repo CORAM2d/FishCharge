@@ -5,13 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  start:
+  modal:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15-intel, macos-26, macos-15, xcode-27]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: bash Tools/tmp/run.sh
+      - run: bash Tools/tmp/modal.sh
