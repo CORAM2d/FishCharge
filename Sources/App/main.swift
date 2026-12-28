@@ -295,12 +295,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                  self?.fromRunLoop { $0.install() }     // окно успевает закрыться
                              },
                              later: { [weak self] in self?.setupWindow?.close() })
-        let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+        let content = NSHostingController(rootView: view)
+        let w = NSWindow(contentViewController: content)
         w.title = "FishCharge"
         w.styleMask = [.titled, .closable]
         w.isReleasedWhenClosed = false
         w.level = .floating     // «Системные настройки», из которых разрешают первый запуск, не закроют окно
         w.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        w.setContentSize(content.view.fittingSize)      // иначе center() считает по пустому окну
         w.center()
         setupWindow = w
         bringToFront(w)
