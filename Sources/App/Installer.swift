@@ -41,14 +41,14 @@ enum Installer {
 
     /// Закрывает программу и открывает установленную копию.
     static func relaunchInstalledCopy() {
-        // Прежняя версия могла остаться запущенной.
-        for other in NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
-        where other != NSRunningApplication.current {
-            other.terminate()
-        }
+        // Прежняя версия могла остаться запущенной. Зависшая не закроется по просьбе, и вместо новой macOS снова выбрала бы её.
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .filter { $0 != NSRunningApplication.current }
+        for other in others { other.terminate() }
         let open = Process()
         open.executableURL = URL(fileURLWithPath: "/bin/sh")
-        open.arguments = ["-c", "sleep 2; /usr/bin/open \"$0\"", appPath]
+        open.arguments = ["-c", "sleep 2; kill -9 \"$@\" 2>/dev/null; /usr/bin/open \"$0\"", appPath]
+            + others.map { String($0.processIdentifier) }
         do {
             try open.run()
             NSApp.terminate(nil)
