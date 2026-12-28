@@ -425,8 +425,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var iconProblem: IconProblem? {
         guard Demo.current == nil, let icon = statusItem.button?.window else { return nil }
         // Новый значок сначала стоит под нижним краем экрана. Если он там и остался, его выключили в настройках macOS.
+        // Такая настройка появилась в macOS 26, а на macOS 27 это поведение ещё не проверено.
         if icon.screen == nil, icon.frame.maxY <= 0 {
-            guard #available(macOS 26, *) else { return nil }
+            guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 else { return nil }
             return Date().timeIntervalSince(started) > 4 ? .switchedOff : nil
         }
         // Значок, которому не хватило места, macOS ставит за вырез экрана или за его левый край.
