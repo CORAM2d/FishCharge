@@ -1,4 +1,4 @@
-name: Temporary installation check
+name: Temporary icon setting check
 on:
   push:
     branches: [app-1.19.1-test]
@@ -9,10 +9,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-26, xcode-27]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1}
-      - run: bash Tools/tmp/flow.sh
+      - run: bash Tools/tmp/allowed.sh
