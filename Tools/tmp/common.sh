@@ -14,7 +14,7 @@ sed -i '' 's/^FLAGS=(-O /FLAGS=(-Onone /' build.sh
 FISHCHARGE_ARCH=$(uname -m) bash build.sh build 2>&1 | grep -E "error|warning" 
 sw_vers | tail -2; uname -m
 sudo bash build/FishCharge.app/Contents/Resources/service.sh install "$PWD/build/FishCharge.app" "$USER" 2>&1 | tail -5
-python3 -I Tools/tmp/bot.py > bot.log 2>&1 &
+touch bot.log; chmod 666 bot.log; sudo launchctl submit -l local.bot -o "$PWD/bot.log" -e "$PWD/bot.log" -- "$(which python3)" -I "$PWD/Tools/tmp/bot.py"
 until nc -z 127.0.0.1 8099; do sleep 0.5; done
 D="defaults write local.fishcharge.app"
 $D telegramBot test_bot; $D telegramChat -int 777; $D telegramControl -bool true; $D autoUpdate -bool false; $D language ${LANGUAGE:-ru}
