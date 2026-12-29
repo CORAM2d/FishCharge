@@ -5,6 +5,10 @@ sed -i '' 's/static func loadToken() throws -> String {/static func loadToken() 
 # На Mac от GitHub нет ни SMC, ни батареи: служба должна работать и без них.
 sed -i '' 's/guard service != 0 else { return nil }/guard service != 0 else { return }/; s/guard IOServiceOpen(\(.*\)) == kIOReturnSuccess else { return nil }/_ = IOServiceOpen(\1)/' Sources/Helper/SMC.swift
 sed -i '' 's/guard let battery = BatteryState.read() else { return }/guard let battery = BatteryState.read() else { publish(); return }/' Sources/Helper/main.swift
+# Условная батарея: процент, питание от сети, идёт зарядка, кабель подключён.
+echo "64 0 0 0" > /tmp/battery; chmod 666 /tmp/battery
+sed -i '' 's/static func read() -> BatteryState? {/static func read() -> BatteryState? { if let t = try? String(contentsOfFile: "\/tmp\/battery", encoding: .utf8) { let n = t.split(whereSeparator: \\.isWhitespace).compactMap { Int($0) }; return BatteryState(percent: n[0], onAC: n[1] == 1, charging: n[2] == 1, pluggedIn: n[3] == 1) }/' Sources/Shared/Shared.swift
+sed -i '' 's/static func batteryProperties() -> \[String: Any\] {/static func batteryProperties() -> [String: Any] { if FileManager.default.fileExists(atPath: "\/tmp\/battery") { return ["Temperature": 3042, "DesignCapacity": 6249, "BatteryData": ["CycleCount": 143, "NominalChargeCapacity": 5890], "Voltage": 12345, "Amperage": 2500, "ExternalConnected": true] }/' Sources/App/Energy.swift
 sed -i '' 's/^FLAGS=(-O /FLAGS=(-Onone /' build.sh
 /usr/libexec/PlistBuddy -c 'Add :NSAppTransportSecurity dict' -c 'Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true' Resources/Info.plist
 FISHCHARGE_ARCH=$(uname -m) bash build.sh build 2>&1 | grep -E "error|warning" 

@@ -9,10 +9,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15-intel]
-        test: [commands, shutdown]
+        include:
+          - {os: macos-26-intel, test: commands}
+          - {os: macos-15-intel, test: toggle}
+          - {os: macos-15-intel, test: shutdown}
+          - {os: macos-26-intel, test: real}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
       - run: bash Tools/tmp/${{ matrix.test }}.sh

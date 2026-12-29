@@ -1,3 +1,5 @@
+sed -i '' 's#"/sbin/shutdown"#"/tmp/fake-shutdown"#' Sources/Helper/main.swift
+printf '#!/bin/sh\necho "shutdown $* от $(id -un)" >> /tmp/down.log\n' > /tmp/fake-shutdown; chmod 755 /tmp/fake-shutdown
 source Tools/tmp/common.sh
 osascript -e 'tell application "TextEdit" to activate' -e 'tell application "TextEdit" to make new document with properties {text:"не сохранено"}' 2>&1 | head -3
 start
@@ -14,6 +16,4 @@ for i in $(seq 1 14); do sleep 4; date +%T; ps -axo comm | grep -E "Applications
 shot blocked; finish
 sudo log show --last 2m --predicate 'process == "loginwindow" OR process == "tccd"' --style compact 2>/dev/null | grep -i -E "shut|fishcharge|cancel|logout" | tail -25 | cut -c1-260
 echo "--- принудительно"
-ctl press '{"data":"force"}' 1; tail -5 bot.log
-for i in $(seq 1 30); do date +%T; sleep 1; done
-echo "MAC НЕ ВЫКЛЮЧИЛСЯ"
+ctl press '{"data":"force"}' 7; tail -5 bot.log; cat /tmp/down.log
