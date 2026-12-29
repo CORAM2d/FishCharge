@@ -10,10 +10,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-26, test: gate}
-          - {os: macos-26-intel, test: gate}
-          - {os: macos-15-intel, test: gate}
-          - {os: xcode-27, test: gate}
+          - {os: macos-26, test: stuck}
+          - {os: macos-26-intel, test: stuck}
+          - {os: macos-15-intel, test: stuck}
+          - {os: xcode-27, test: stuck}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
