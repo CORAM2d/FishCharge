@@ -232,8 +232,8 @@ final class MacHistory {
         var since: Date
         var exact: Bool     // false: началось не позже этого времени, точнее неизвестно
 
-        mutating func update(_ now: Bool) {
-            if now != on { self = Span(on: now, since: Date(), exact: true) }
+        mutating func update(_ now: Bool, exact: Bool = true) {
+            if now != on { self = Span(on: now, since: Date(), exact: exact) }
         }
     }
 
@@ -241,6 +241,7 @@ final class MacHistory {
     private(set) var display = Span(on: !MacInfo.displayAsleep, since: Date(), exact: false)
     var onDisplayWake: (() -> Void)?
     private var observers: [NSObjectProtocol] = []
+    private var lastNote = Date()
 
     func start() {
         guard observers.isEmpty else { return }
@@ -254,24 +255,29 @@ final class MacHistory {
                 self?.onDisplayWake?()
             }
         ]
-        // Что было до запуска программы, знает журнал питания macOS. Он большой, поэтому читается один раз и в фоне.
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            let command = "/usr/bin/pmset -g log | /usr/bin/grep -E 'Display is turned (on|off)|Using (AC|Batt|BATT)'"
-            let log = MacInfo.output("/bin/sh", ["-c", command]) ?? ""
-            let past = Self.parse(log: log)
-            DispatchQueue.main.async { self?.adopt(past) }
-        }
+        Task { @MainActor [weak self] in await self?.readLog() }
     }
 
     func note(onAC: Bool) {
+        // Если программа долго стояла, Mac спал, и кабель могли отключить когда угодно за это время.
+        let slept = Date().timeIntervalSince(lastNote) > 60
+        lastNote = Date()
         if mains == nil { mains = Span(on: onAC, since: Date(), exact: false) }
-        mains?.update(onAC)
+        mains?.update(onAC, exact: !slept)
     }
 
-    /// Журнал уточняет только то, что с запуска программы не менялось.
-    private func adopt(_ past: (mains: Span?, display: Span?)) {
+    var isExact: Bool { display.exact && mains?.exact != false }
+
+    /// Что было до запуска программы и во сне, знает журнал питания macOS. Он большой, поэтому читается
+    /// только по необходимости и не в главном потоке.
+    @MainActor
+    func readLog() async {
+        let past = await Task.detached(priority: .utility) {
+            let command = "/usr/bin/pmset -g log | /usr/bin/grep -E 'Display is turned (on|off)|Using (AC|Batt|BATT)'"
+            return Self.parse(log: MacInfo.output("/bin/sh", ["-c", command]) ?? "")
+        }.value
         if let known = past.mains, let now = mains, !now.exact, known.on == now.on { mains = known }
-        if let known = past.display, !display.exact, known.on == display.on { display = known }
+        if let known = past.display, known.on == display.on ? !display.exact : known.since > display.since { display = known }
     }
 
     static func parse(log: String) -> (mains: Span?, display: Span?) {

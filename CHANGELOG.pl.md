@@ -1,5 +1,14 @@
 # Co nowego
 
+## 1.20.1
+- Sterowanie Makiem z Telegrama przez własnego bota. Włącza się je w ustawieniach, w sekcji Telegram; domyślnie jest wyłączone.
+- Polecenia: stan komputera, włączanie i wyłączanie trybu niskiego zużycia energii, limit ładowania, jednorazowe ładowanie do 100%, blokada, wyłączanie i włączanie ekranu, wyłączenie Maca.
+- Wyłączenie wymaga potwierdzenia i daje 30 sekund na anulowanie. Jeśli program nie zamknie się z powodu niezapisanego dokumentu, bot zaproponuje wyłączenie bez zapisywania.
+- Polecenia wysłane, gdy Mac spał, nie są wykonywane, jeśli spóźniły się o ponad 2 minuty.
+- Po poleceniu wyłączenia ekranu Mac nie zasypia jeszcze przez godzinę. Osobna opcja nie pozwala mu zasnąć, gdy ładowarka jest podłączona.
+- Zmieniła się usługa ładowania, więc przy tym uaktualnieniu macOS raz poprosi o hasło administratora.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: polecenia przy prawdziwej baterii i z prawdziwym botem Telegrama.
+
 ## 1.19.1
 - Ręczne otwarcie FishCharge zawsze pokazuje okno: propozycję instalacji albo ustawienia. Wcześniej, gdy ikony nie było widać na pasku menu, wyglądało to tak, jakby aplikacja się nie uruchomiła.
 - Pierwsze uruchomienie nie czeka już na usługę ikon macOS. Gdy ta usługa nie odpowiadała, nie było widać ani okna, ani ikony.
