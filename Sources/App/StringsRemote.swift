@@ -7,6 +7,7 @@ struct RemoteStrings {
     let stayAwake: String
     let stayAwakeHint: String
     let botIsTaken: String
+    let updateWaits: String
     let status: String
     let lowPowerOn: String
     let lowPowerOff: String
@@ -118,6 +119,7 @@ extension RemoteStrings {
         stayAwake: "Stay awake while the charger is connected",
         stayAwakeHint: "The bot cannot answer while the Mac sleeps. With the lid closed, the Mac usually sleeps anyway.",
         botIsTaken: "another Mac or program is already receiving commands of this bot. Create a separate bot for each Mac.",
+        updateWaits: "While control from Telegram is on, updates are not installed automatically. Install this one on the Mac: macOS may then ask for access to the bot token, and the bot stays silent until you answer.",
         status: "Status",
         lowPowerOn: "Low Power On",
         lowPowerOff: "Low Power Off",
@@ -201,6 +203,7 @@ extension RemoteStrings {
         stayAwake: "Nie usypiaj, gdy ładowarka jest podłączona",
         stayAwakeHint: "Gdy Mac śpi, bot nie odpowiada. Z zamkniętą pokrywą Mac zwykle i tak zasypia.",
         botIsTaken: "polecenia tego bota odbiera już inny Mac lub program. Utwórz osobnego bota dla każdego Maca.",
+        updateWaits: "Gdy sterowanie z Telegrama jest włączone, uaktualnienia nie instalują się same. Zainstaluj to na Macu: macOS może potem zapytać o dostęp do tokenu bota, a do czasu odpowiedzi bot milczy.",
         status: "Stan",
         lowPowerOn: "Oszczędzanie: włącz",
         lowPowerOff: "Oszczędzanie: wyłącz",
@@ -284,6 +287,7 @@ extension RemoteStrings {
         stayAwake: "No entrar en reposo con el cargador conectado",
         stayAwakeHint: "El bot no puede responder mientras el Mac está en reposo. Con la tapa cerrada, el Mac suele entrar en reposo de todos modos.",
         botIsTaken: "otro Mac o programa ya recibe las órdenes de este bot. Crea un bot distinto para cada Mac.",
+        updateWaits: "Con el control desde Telegram activado, las actualizaciones no se instalan solas. Instala esta en el Mac: después macOS puede pedir acceso al token del bot, y el bot no responderá hasta que contestes.",
         status: "Estado",
         lowPowerOn: "Bajo consumo: activar",
         lowPowerOff: "Bajo consumo: desactivar",
@@ -367,6 +371,7 @@ extension RemoteStrings {
         stayAwake: "充電器の接続中はスリープしない",
         stayAwakeHint: "Macのスリープ中、ボットは応答できません。ふたを閉じると、通常はこの設定でもスリープします。",
         botIsTaken: "別のMacまたはプログラムがこのボットのコマンドを受信しています。Macごとに別のボットを作成してください。",
+        updateWaits: "Telegramからの操作がオンの間、アップデートは自動でインストールされません。Macでインストールしてください。その後macOSがボットのトークンへのアクセスを確認する場合があり、応答するまでボットは動きません。",
         status: "状態",
         lowPowerOn: "低電力モード オン",
         lowPowerOff: "低電力モード オフ",
@@ -450,6 +455,7 @@ extension RemoteStrings {
         stayAwake: "Не засыпать, пока подключена зарядка",
         stayAwakeHint: "Пока Mac спит, бот не отвечает. С закрытой крышкой Mac обычно всё равно засыпает.",
         botIsTaken: "команды этого бота уже получает другой Mac или программа. Создайте для каждого Mac отдельного бота.",
+        updateWaits: "Пока включено управление из Telegram, обновления сами не ставятся. Установите это на Mac: потом macOS может спросить доступ к токену бота, и до ответа бот будет молчать.",
         status: "Состояние",
         lowPowerOn: "Энергосбережение: вкл.",
         lowPowerOff: "Энергосбережение: выкл.",

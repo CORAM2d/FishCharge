@@ -60,6 +60,8 @@ final class RemoteControl: ObservableObject {
     }
     @Published private(set) var problem: String?
 
+    var isRunning: Bool { access != nil }
+
     private static let commandAge: TimeInterval = 120       // команды старше не выполняются
     private static let countdown: TimeInterval = 30         // время на отмену выключения
     private static let awakeAfterScreenOff: TimeInterval = 3600

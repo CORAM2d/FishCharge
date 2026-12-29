@@ -112,6 +112,7 @@ Jest wyłączone, dopóki go nie włączysz: połącz bota jak wyżej, a potem w
 - **Uśpienie.** Uśpiony Mac nie odpowiada, a z zamkniętą pokrywą zwykle śpi. Polecenia spóźnione o ponad 2 minuty nie są wykonywane, a bot o tym informuje. Opcja **Nie usypiaj, gdy ładowarka jest podłączona** utrzymuje Maca w zasięgu przy otwartej pokrywie.
 - **Włącz ekran** nie odblokowuje Maca: hasło trzeba wpisać na nim.
 - **Po wyłączeniu** nie da się włączyć Maca z Telegrama. Bot znów odpowie po zalogowaniu, jeśli FishCharge uruchamia się przy logowaniu.
+- **Uaktualnienia** nie instalują się same, gdy sterowanie jest włączone: po uaktualnieniu macOS może zapytać o dostęp do tokenu bota, a do czasu odpowiedzi na Macu bot milczy. FishCharge powiadomi, gdy nowa wersja będzie gotowa.
 - **Kilka Maców** wymaga osobnego bota dla każdego.
 - Blokada używa wewnętrznej funkcji macOS, bo Apple nie udostępnia publicznej. Uaktualnienie macOS może ją zepsuć.
 

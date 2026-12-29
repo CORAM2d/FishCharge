@@ -6,6 +6,7 @@
 - Wyłączenie wymaga potwierdzenia i daje 30 sekund na anulowanie. Jeśli program nie zamknie się z powodu niezapisanego dokumentu, bot zaproponuje wyłączenie bez zapisywania.
 - Polecenia wysłane, gdy Mac spał, nie są wykonywane, jeśli spóźniły się o ponad 2 minuty.
 - Po poleceniu wyłączenia ekranu Mac nie zasypia jeszcze przez godzinę. Osobna opcja nie pozwala mu zasnąć, gdy ładowarka jest podłączona.
+- Gdy sterowanie jest włączone, nowe wersje czekają, aż je zainstalujesz: po uaktualnieniu macOS może zapytać o dostęp do tokenu bota, a do czasu odpowiedzi bot milczy.
 - Zmieniła się usługa ładowania, więc przy tym uaktualnieniu macOS raz poprosi o hasło administratora.
 - Jeszcze niepotwierdzone na prawdziwym MacBooku: polecenia przy prawdziwej baterii i z prawdziwym botem Telegrama.
 

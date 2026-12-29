@@ -63,8 +63,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func updateReady(_ version: String) {
-        send("update", strings.updateReady(version), strings.updateReadyBody, category: "update", copy: "")
+    /// reason объясняет, почему версия не установилась сама. Без него нужен пароль.
+    func updateReady(_ version: String, reason: String? = nil) {
+        send("update", strings.updateReady(version), reason ?? strings.updateReadyBody, category: "update", copy: reason ?? "")
     }
 
     func updateDone(_ version: String) {

@@ -112,6 +112,7 @@ It is off until you turn it on: connect the bot as above, then switch on **Contr
 - **Sleep.** A sleeping Mac does not answer, and with the lid closed it usually sleeps. Commands that arrive more than 2 minutes late are not carried out, and the bot says so. **Stay awake while the charger is connected** keeps the Mac reachable with the lid open.
 - **Screen On** does not unlock the Mac: the password has to be entered on it.
 - **After a shutdown** the Mac cannot be turned on from Telegram. The bot answers again after you log in, if FishCharge opens at login.
+- **Updates** are not installed automatically while control is on: after an update macOS may ask for access to the bot token, and the bot stays silent until you answer on the Mac. FishCharge tells you when a new version is ready.
 - **Several Macs** need a separate bot each.
 - Lock uses an internal macOS function, because Apple offers no public one. A macOS update may break it.
 

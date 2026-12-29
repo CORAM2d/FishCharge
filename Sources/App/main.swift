@@ -226,6 +226,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 fromRunLoop { $0.installReadyUpdate() }
             } else if ready.needsPassword {
                 notifier.updateReady(ready.version)
+            } else if model.remote.isRunning {
+                notifier.updateReady(ready.version, reason: model.language.remote.updateWaits)
             }
         } catch {
             nextUpdateCheck = Date().addingTimeInterval(600)
@@ -275,7 +277,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let ready = readyUpdate {
             let idle = !menuIsOpen && NSApp.modalWindow == nil && window?.isVisible != true && setupWindow?.isVisible != true
                 && !model.remote.isShuttingDown
-            guard idle, !ready.needsPassword else { return }
+            // После обновления macOS может спросить доступ к токену бота. Если у Mac никого нет, управление бы пропало.
+            guard idle, !ready.needsPassword, !model.remote.isRunning else { return }
             do {
                 try Installer.replaceApp(with: ready.appPath)
                 Installer.relaunchInstalledCopy()

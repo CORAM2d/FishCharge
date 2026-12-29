@@ -6,6 +6,7 @@
 - Shutdown asks for confirmation and gives 30 seconds to cancel. If a program does not close because of an unsaved document, the bot offers to shut down without saving.
 - Commands sent while the Mac was asleep are not carried out if they are more than 2 minutes late.
 - After the command to turn the screen off, the Mac stays awake for another hour. A separate setting keeps it awake while the charger is connected.
+- While control is on, new versions wait for you to install them: after an update macOS may ask for access to the bot token, and the bot stays silent until you answer.
 - The charging service has changed, so macOS will ask for the administrator password once during this update.
 - Not yet confirmed on a real MacBook: the commands with a real battery and a real Telegram bot.
 
