@@ -61,8 +61,10 @@ final class Model: ObservableObject {
     @Published var iconProblem: IconProblem?
 
     let telegram = TelegramLink()
+    let remote = RemoteControl()
     let energy = EnergyMeter()
     let lowLevel = 20
+    private var fullSawCable = false
     var onChange: (() -> Void)?
     var onInstall: (() -> Void)?
     var onUninstall: (() -> Void)?
@@ -130,6 +132,23 @@ final class Model: ObservableObject {
         }
     }
 
+    func setLimit(_ value: Int) {
+        var c = config
+        c.limit = value
+        c.enabled = true
+        c.full = nil
+        config = c
+    }
+
+    /// Снимает просьбу о полной зарядке, когда она выполнена, кабель отключили или прошли сутки.
+    func finishFullCharge() {
+        guard config.full != nil, let battery else { return }
+        if battery.pluggedIn { fullSawCable = true }
+        guard battery.percent >= 100 || (fullSawCable && !battery.pluggedIn) || !config.fullActive else { return }
+        fullSawCable = false
+        config.full = nil
+    }
+
     func refresh() {
         if let demo = Demo.current {
             lowPower = demo.lowPower
@@ -148,8 +167,7 @@ final class Model: ObservableObject {
     var limitReached: Bool {
         guard let battery else { return false }
         if serviceAlive, helper?.holding == true { return true }
-        let target = config.enabled ? config.limit : 100
-        return battery.pluggedIn && !battery.charging && battery.percent >= target
+        return battery.pluggedIn && !battery.charging && battery.percent >= config.target
     }
 
     var serviceAlive: Bool {
@@ -167,6 +185,7 @@ final class Model: ObservableObject {
             default: return s.error(code)
             }
         }
+        if config.enabled, config.fullActive { return language.remote.fullActive }
         if !config.enabled || config.limit >= 100 { return s.limitOff }
         // Кабель не подключён, заряжать нечем. На лимите в режиме адаптера macOS тоже может его не видеть.
         if battery?.pluggedIn == false, !(h.mode == "adapter" && h.holding) { return s.limitIs(config.limit) }

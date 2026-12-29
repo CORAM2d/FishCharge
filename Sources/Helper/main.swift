@@ -14,6 +14,7 @@ final class Controller {
     var chargeKeysBlocked = false
     var lastError: String?
     var handledPowerRequest = 0.0
+    var handledShutdown = 0.0
 
     init(smc: SMC) { self.smc = smc }
 
@@ -78,17 +79,39 @@ final class Controller {
         }
     }
 
+    /// Когда Mac включили.
+    var bootTime: Double {
+        var boot = timeval()
+        var size = MemoryLayout<timeval>.stride
+        guard sysctlbyname("kern.boottime", &boot, &size, nil, 0) == 0 else { return .infinity }
+        return Double(boot.tv_sec)
+    }
+
+    // Просьба остаётся в файле и после выключения, поэтому выполняется, только если она свежая
+    // и появилась уже после включения Mac. Иначе он выключился бы снова.
+    func handleShutdownRequest() {
+        guard let time = config.shutdown, time != handledShutdown else { return }
+        handledShutdown = time
+        guard abs(Date().timeIntervalSince1970 - time) < 30, time > bootTime + 5 else { return }
+        let shutdown = Process()
+        shutdown.executableURL = URL(fileURLWithPath: "/sbin/shutdown")
+        shutdown.arguments = ["-h", "now"]
+        do { try shutdown.run() } catch { print("shutdown: \(error)") }
+    }
+
     func tick() {
         config = Config.load() ?? config
         handlePowerRequest()
+        handleShutdownRequest()
         guard let battery = BatteryState.read() else { return }
-        if !config.enabled || config.limit >= 100 {
+        let limit = config.target
+        if limit >= 100 {
             holding = false
             restore()
             lastError = nil
         } else {
-            if battery.percent >= config.limit { holding = true }
-            else if battery.percent <= config.limit - config.resumeGap { holding = false }
+            if battery.percent >= limit { holding = true }
+            else if battery.percent <= limit - config.resumeGap { holding = false }
             apply(hold: holding)
         }
         publish()
@@ -103,7 +126,7 @@ final class Controller {
     }
 
     func willSleep() {
-        guard config.enabled, config.limit < 100 else { return }
+        guard config.target < 100 else { return }
         // Во сне служба не работает. Запрет зарядки в SMC сохраняется,
         // а отключать адаптер на время сна нельзя: батарея разрядится.
         if mode == "charge" { _ = setCharging(false) } else { _ = setAdapter(true) }

@@ -7,7 +7,14 @@ struct SettingsView: View {
 
     private var limit: Binding<Double> {
         Binding(get: { Double(model.config.limit) },
-                set: { let v = Int($0.rounded()); if v != model.config.limit { model.config.limit = v } })
+                set: {
+                    let v = Int($0.rounded())
+                    guard v != model.config.limit else { return }
+                    var c = model.config
+                    c.limit = v
+                    c.full = nil
+                    model.config = c
+                })
     }
 
     private var updateButton: String {
@@ -38,7 +45,7 @@ struct SettingsView: View {
                 Toggle(s.notifyLimit, isOn: $model.notifyLimit)
                 Toggle(s.notifyLow(model.lowLevel), isOn: $model.notifyLow)
             }
-            TelegramSection(link: model.telegram, s: s)
+            TelegramSection(link: model.telegram, remote: model.remote, s: s, r: model.language.remote)
             Section(s.sectionGeneral) {
                 Picker(selection: $model.language) {
                     ForEach(Language.allCases) { Text($0.name).tag($0) }
@@ -79,7 +86,9 @@ struct SettingsView: View {
 
 struct TelegramSection: View {
     @ObservedObject var link: TelegramLink
+    @ObservedObject var remote: RemoteControl
     let s: Strings
+    let r: RemoteStrings
     @State private var token = ""
 
     var body: some View {
@@ -87,6 +96,15 @@ struct TelegramSection: View {
             if let name = link.botName {
                 Toggle(s.telegramSend(name), isOn: $link.enabled)
                 Button(s.telegramTest) { link.send(s.telegramTestText) }.disabled(!link.enabled)
+                Toggle(r.control, isOn: $remote.enabled)
+                Text(r.controlHint).font(.callout).foregroundStyle(.secondary)
+                if remote.enabled {
+                    Toggle(r.stayAwake, isOn: $remote.stayAwake)
+                    Text(r.stayAwakeHint).font(.callout).foregroundStyle(.secondary)
+                    if let problem = remote.problem {
+                        Text(s.error(problem)).font(.callout).foregroundStyle(.red)
+                    }
+                }
                 Button(s.telegramDisconnect, role: .destructive) { link.disconnect() }
             } else {
                 Text(s.telegramHint).font(.callout).foregroundStyle(.secondary)

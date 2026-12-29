@@ -1,7 +1,7 @@
 import Foundation
 
 // Языки программы и все её тексты. Новый язык: добавьте его в Language и заполните Strings,
-// пропущенную строку найдёт компилятор.
+// пропущенную строку найдёт компилятор. Тексты команд Telegram лежат в StringsRemote.swift.
 enum Language: String, CaseIterable, Identifiable {
     case en, pl, es, ja, ru
 

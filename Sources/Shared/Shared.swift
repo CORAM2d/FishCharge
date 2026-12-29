@@ -16,6 +16,8 @@ struct PowerRequest: Codable, Equatable {
 
 struct Config: Codable, Equatable {
     var lowPower: PowerRequest?
+    var full: Double?       // время просьбы один раз зарядить до 100%
+    var shutdown: Double?   // время просьбы выключить Mac, не дожидаясь программ
     var enabled = true
     var limit = 80
     var resumeGap = 5   // зарядка возобновляется при limit - resumeGap
@@ -27,6 +29,16 @@ struct Config: Codable, Equatable {
         c.resumeGap = min(20, max(1, c.resumeGap))
         return c
     }
+
+    /// Просьба о полной зарядке действует не дольше суток, даже если приложение закрыто и не сняло её.
+    var fullActive: Bool {
+        guard let full else { return false }
+        let age = Date().timeIntervalSince1970 - full
+        return age > -60 && age < 24 * 3600
+    }
+
+    /// Лимит, который действует сейчас; 100, если его нет.
+    var target: Int { enabled && !fullActive ? limit : 100 }
 
     static func load() -> Config? {
         guard let data = FileManager.default.contents(atPath: Paths.config),

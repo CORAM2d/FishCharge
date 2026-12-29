@@ -65,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.mainMenu = shortcuts()
 
         notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
+        model.remote.attach(to: model)
         model.telegram.restore()
         notifier.onEnableLowPower = { [weak self] in self?.model.setLowPower(true) }
         notifier.onOpenQuestion = { [weak self] in self?.fromRunLoop { $0.askAboutLowPower() } }
@@ -131,6 +132,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             openSettings()
         }
         return false
+    }
+
+    /// Mac выключают по просьбе из Telegram. FishCharge закрывается последним, чтобы сообщить, если выключение сорвётся.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model.remote.delaysQuit { NSApp.reply(toApplicationShouldTerminate: $0) } ? .terminateLater : .terminateNow
     }
 
     func applicationWillTerminate(_ notification: Notification) { model.energy.save() }
@@ -268,6 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard model.autoUpdate, Demo.current == nil, !model.setupNeeded, !updateInProgress else { return }
         if let ready = readyUpdate {
             let idle = !menuIsOpen && NSApp.modalWindow == nil && window?.isVisible != true && setupWindow?.isVisible != true
+                && !model.remote.isShuttingDown
             guard idle, !ready.needsPassword else { return }
             do {
                 try Installer.replaceApp(with: ready.appPath)
@@ -386,6 +393,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         applyLanguage()
         model.refresh()
         model.energy.tick()
+        model.remote.tick()
         updateAutomatically()
         let problem = iconProblem
         if model.iconProblem != problem { model.iconProblem = problem }
@@ -419,6 +427,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                        notifyLow: model.notifyLow, low: model.lowLevel,
                        adapterHold: adapterHold,
                        askAtHalf: model.askAtHalf)
+        model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
     }
 
     /// Почему значка не видно. Скрытая строка меню сюда не относится.
@@ -451,10 +460,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func chooseLimit(_ sender: NSMenuItem) {
-        var c = model.config
-        c.limit = sender.tag
-        c.enabled = true
-        model.config = c
+        model.setLimit(sender.tag)
     }
 
     @objc func openSettings() {

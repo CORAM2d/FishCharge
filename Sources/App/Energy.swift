@@ -44,7 +44,7 @@ final class PowerSensor {
         return Double(Float(bitPattern: bits))
     }
 
-    private static func batteryProperties() -> [String: Any] {
+    static func batteryProperties() -> [String: Any] {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
         guard service != 0 else { return [:] }
         defer { IOObjectRelease(service) }
@@ -134,6 +134,7 @@ struct EnergyPeriod: Codable, Equatable {
 final class EnergyMeter: ObservableObject {
     @Published private(set) var log: EnergyLog
     @Published private(set) var available = true    // датчик мощности найден
+    private(set) var watts: Double?                 // последнее показание
     @Published var showInMenu = UserDefaults.standard.object(forKey: "energyInMenu") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showInMenu, forKey: "energyInMenu"); onChange?() }
     }
@@ -176,6 +177,7 @@ final class EnergyMeter: ObservableObject {
     func tick() {
         guard let sensor, !removed else { return }
         let reading = sensor.read()
+        watts = reading.watts
         if available != (reading.watts != nil) { available = reading.watts != nil }
         log.add(EnergyLog.Moment(date: Date(),
                                  uptime: Self.seconds(CLOCK_UPTIME_RAW),
