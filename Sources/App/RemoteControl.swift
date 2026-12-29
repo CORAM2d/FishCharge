@@ -232,10 +232,7 @@ final class RemoteControl: ObservableObject {
         case .screenOff:
             Task { @MainActor in await turnScreenOff() }
         case .screenOn:
-            Task { @MainActor in
-                if await MacControl.displayOn() { say(r.screenIsOn) }
-                else { say(MacInfo.lidClosed ? r.lidIsClosed : r.screenOnFailed) }
-            }
+            Task { @MainActor in await turnScreenOn() }
         case .shutdown:
             askAboutShutdown()
         }
@@ -296,13 +293,28 @@ final class RemoteControl: ObservableObject {
         // Сначала запрет сна: от батареи Mac может уснуть сразу за экраном.
         awakeUntil = Date().addingTimeInterval(Self.awakeAfterScreenOff)
         tick()
-        if await MacControl.displayOff() {
+        var isOff = await MacControl.displayOff()
+        if !isOff {
+            // Состояние экрана macOS сообщает не на всех Mac, а в журнал питания записывает.
+            await history.readLog()
+            isOff = !history.display.on
+        }
+        if isOff {
             say(r.screenIsOff)
         } else {
             awakeUntil = nil
             tick()
             say(r.screenOffFailed)
         }
+    }
+
+    @MainActor
+    private func turnScreenOn() async {
+        let isOn = await MacControl.displayOn()
+        awakeUntil = nil
+        tick()
+        say(isOn ? r.screenIsOn : MacInfo.lidClosed ? r.lidIsClosed : r.screenOnFailed)
+        if isOn, !history.display.on { await history.readLog() }
     }
 
     // MARK: выключение
@@ -440,8 +452,9 @@ final class RemoteControl: ObservableObject {
         call("sendChatAction", ["chat_id": access.chat, "action": "typing"])
         model.refresh()
         tick()
-        let load = await Task.detached { MacInfo.load() }.value
-        say(StatusReport(model: model, history: history, load: load).text)
+        async let load = Task.detached { MacInfo.load() }.value
+        if !history.isExact { await history.readLog() }
+        say(StatusReport(model: model, history: history, load: await load).text)
     }
 
     // MARK: сообщения
