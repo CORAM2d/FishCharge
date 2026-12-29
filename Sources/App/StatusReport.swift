@@ -101,7 +101,10 @@ struct StatusReport {
 
     // MARK: числа и время
 
-    private func join(_ parts: [String?]) -> String { parts.compactMap { $0 }.joined(separator: ", ") }
+    private func join(_ parts: [String?]) -> String {
+        let text = parts.compactMap { $0 }.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
 
     private func ago(_ span: MacHistory.Span) -> String {
         let length = Date().timeIntervalSince(span.since)
