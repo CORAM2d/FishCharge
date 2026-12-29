@@ -21,7 +21,7 @@
 
 - **Limit ładowania** od 50 do 100%. Działa także po zamknięciu aplikacji.
 - **Powiadomienia** o osiągnięciu limitu i o spadku baterii do 20%.
-- **Telegram:** kopia każdego powiadomienia przez własnego bota.
+- **Telegram:** kopia każdego powiadomienia przez własnego bota oraz [sterowanie Makiem](#telegram-control): stan, limit ładowania, tryb niskiego zużycia energii, blokada, ekran i wyłączanie.
 - **Tryb niskiego zużycia energii** można przełączać z menu ikony. Przy 50% baterii FishCharge zapyta, czy go włączyć.
 - **Uaktualnienia z GitHuba:** automatycznie przy każdym uruchomieniu i raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach.
 - **Zużycie energii:** ile energii zużył cały Mac dzisiaj lub w dowolnym okresie.
@@ -93,6 +93,27 @@ bash install.sh
 3. Telegram otworzy Twojego bota. Naciśnij **Start** w ciągu 5 minut.
 
 Działanie sprawdzisz przyciskiem **Wyślij wiadomość testową**. Token jest przechowywany w pęku kluczy macOS na Twoim Macu. Nikomu go nie podawaj: kto go ma, może sterować botem. Po aktualizacji aplikacji macOS może zapytać o dostęp do pęku kluczy.
+
+<a id="telegram-control"></a>
+## Sterowanie z Telegrama
+
+Jest wyłączone, dopóki go nie włączysz: połącz bota jak wyżej, a potem włącz w ustawieniach **Steruj tym Makiem z Telegrama**. Pod polem wiadomości w Telegramie pojawią się przyciski, a te same polecenia są w menu bota.
+
+| Przycisk | Polecenie | Co robi |
+|---|---|---|
+| Stan | `/status` | poziom baterii i pozostały czas, źródło zasilania i ekran oraz od kiedy, blokada, pobór mocy i energia z dzisiaj, kondycja baterii, procesor, pamięć, dysk, temperatura, co blokuje uśpienie, najbardziej obciążające programy |
+| Oszczędzanie: włącz, Oszczędzanie: wyłącz | `/lowpower_on`, `/lowpower_off` | przełącza tryb niskiego zużycia energii |
+| Limit ładowania | `/limit` | ustawia limit albo ładuje raz do 100% |
+| Zablokuj | `/lock` | blokuje ekran |
+| Wyłącz ekran, Włącz ekran | `/screen_off`, `/screen_on` | wyłącza lub włącza ekran. Po wyłączeniu ekranu Mac nie zasypia jeszcze przez godzinę, żeby odbierać polecenia |
+| Wyłącz Maca | `/shutdown` | prosi o potwierdzenie i daje 30 sekund na anulowanie. Jeśli jakiś program się nie zamknie, bot zaproponuje wyłączenie bez zapisywania |
+
+- **Bezpieczeństwo.** Bot słucha tylko połączonego czatu. Skorzysta z niego też każdy, kto otworzy Twój Telegram. Stan, w tym nazwy otwartych programów, przechodzi przez serwery Telegrama.
+- **Uśpienie.** Uśpiony Mac nie odpowiada, a z zamkniętą pokrywą zwykle śpi. Polecenia spóźnione o ponad 2 minuty nie są wykonywane, a bot o tym informuje. Opcja **Nie usypiaj, gdy ładowarka jest podłączona** utrzymuje Maca w zasięgu przy otwartej pokrywie.
+- **Włącz ekran** nie odblokowuje Maca: hasło trzeba wpisać na nim.
+- **Po wyłączeniu** nie da się włączyć Maca z Telegrama. Bot znów odpowie po zalogowaniu, jeśli FishCharge uruchamia się przy logowaniu.
+- **Kilka Maców** wymaga osobnego bota dla każdego.
+- Blokada używa wewnętrznej funkcji macOS, bo Apple nie udostępnia publicznej. Uaktualnienie macOS może ją zepsuć.
 
 ## Zużycie energii
 

@@ -21,7 +21,7 @@
 
 - **Charge limit** from 50 to 100%. It works even when the app is closed.
 - **Notifications** when the limit is reached and when the battery drops to 20%.
-- **Telegram:** a copy of every notification through your own bot.
+- **Telegram:** a copy of every notification through your own bot, and [control of the Mac](#telegram-control): status, charge limit, Low Power Mode, lock, screen and shutdown.
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
 - **Updates from GitHub:** automatically at every start and once a day, or manually, with a button. Choose the mode in settings.
 - **Energy use:** how much energy the whole Mac has used today or in any period.
@@ -93,6 +93,27 @@ bash install.sh
 3. Telegram opens your bot. Press **Start** within 5 minutes.
 
 Use **Send a Test Message** to check it. The token is kept in the macOS Keychain on your Mac. Do not share it: anyone who has it can control the bot. After an app update macOS may ask to allow access to the Keychain.
+
+<a id="telegram-control"></a>
+## Control from Telegram
+
+It is off until you turn it on: connect the bot as above, then switch on **Control this Mac from Telegram** in settings. Buttons appear under the message field in Telegram, and the same commands are in the bot menu.
+
+| Button | Command | What it does |
+|---|---|---|
+| Status | `/status` | charge and time left, power source and screen and for how long, lock, power draw and energy today, battery health, processor, memory, disk, heat, what prevents sleep, the heaviest programs |
+| Low Power On, Low Power Off | `/lowpower_on`, `/lowpower_off` | switches Low Power Mode |
+| Charge Limit | `/limit` | sets the limit or charges to 100% once |
+| Lock | `/lock` | locks the screen |
+| Screen Off, Screen On | `/screen_off`, `/screen_on` | turns the display off or on. After Screen Off the Mac stays awake for another hour so it can receive commands |
+| Shut Down Mac | `/shutdown` | asks for confirmation and gives 30 seconds to cancel. If a program does not close, the bot offers to shut down without saving |
+
+- **Security.** The bot obeys only the chat you connected. Anyone who can open your Telegram can use it too. The status, including the names of open programs, passes through Telegram’s servers.
+- **Sleep.** A sleeping Mac does not answer, and with the lid closed it usually sleeps. Commands that arrive more than 2 minutes late are not carried out, and the bot says so. **Stay awake while the charger is connected** keeps the Mac reachable with the lid open.
+- **Screen On** does not unlock the Mac: the password has to be entered on it.
+- **After a shutdown** the Mac cannot be turned on from Telegram. The bot answers again after you log in, if FishCharge opens at login.
+- **Several Macs** need a separate bot each.
+- Lock uses an internal macOS function, because Apple offers no public one. A macOS update may break it.
 
 ## Energy use
 

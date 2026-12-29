@@ -1,5 +1,14 @@
 # What’s new
 
+## 1.20.1
+- Control the Mac from Telegram through your own bot. Turn it on in settings, in the Telegram section: it is off by default.
+- Commands: computer status, Low Power Mode on and off, charge limit, one-time charge to 100%, lock, screen off and on, shutdown.
+- Shutdown asks for confirmation and gives 30 seconds to cancel. If a program does not close because of an unsaved document, the bot offers to shut down without saving.
+- Commands sent while the Mac was asleep are not carried out if they are more than 2 minutes late.
+- After the command to turn the screen off, the Mac stays awake for another hour. A separate setting keeps it awake while the charger is connected.
+- The charging service has changed, so macOS will ask for the administrator password once during this update.
+- Not yet confirmed on a real MacBook: the commands with a real battery and a real Telegram bot.
+
 ## 1.19.1
 - Opening FishCharge by hand always shows a window: the offer to install it, or settings. Before, when the icon was not visible in the menu bar, it looked as if the app had not started.
 - The first start no longer waits for the macOS icon service. When that service did not respond, neither a window nor the icon appeared.
