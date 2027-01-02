@@ -10,7 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-26-intel, run: "python3 -I Tools/tmp/simulate.py"}
+          - {os: macos-26, run: "bash Tools/tmp/agent.sh"}
+          - {os: xcode-27, run: "bash Tools/tmp/agent.sh"}
+          - {os: macos-15-intel, run: "bash Tools/tmp/agent.sh"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
