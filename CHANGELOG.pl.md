@@ -1,5 +1,15 @@
 # Co nowego
 
+## 1.21.1
+- Na Macach, których oprogramowanie układowe nie pozwala już aplikacjom zatrzymać ładowania, Mac po osiągnięciu limitu pozostaje teraz na zasilaniu sieciowym. Wcześniej przechodził na baterię mimo podłączonej ładowarki i zaczynał ładować ponownie przy około 75%.
+- FishCharge używa do tego wbudowanego limitu macOS: macOS 26.4 lub nowszy, limity od 80 do 100%. Działa on także podczas snu.
+- Jeśli poziom baterii jest powyżej limitu, macOS najpierw obniża go do limitu i w tym czasie Mac może korzystać z baterii.
+- Przy limicie poniżej 80% takie Maki nadal przechodzą na baterię, bo macOS nie przyjmuje niższego limitu. Wyjaśniają to ustawienia. Podczas snu ładowanie zatrzymuje się teraz na 80%.
+- Po wyłączeniu limitu lub usunięciu FishCharge wraca wcześniejszy limit ładowania z ustawień macOS.
+- Pozostałe Maki działają tak jak wcześniej.
+- Zmieniła się usługa ładowania, więc przy tym uaktualnieniu macOS raz poprosi o hasło administratora.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: wbudowany limit przy prawdziwej baterii.
+
 ## 1.20.1
 - Sterowanie Makiem z Telegrama przez własnego bota. Włącza się je w ustawieniach, w sekcji Telegram; domyślnie jest wyłączone.
 - Polecenia: stan komputera, włączanie i wyłączanie trybu niskiego zużycia energii, limit ładowania, jednorazowe ładowanie do 100%, blokada, wyłączanie i włączanie ekranu, wyłączenie Maca.

@@ -131,11 +131,13 @@ The records stay on your Mac in `~/Library/Application Support/FishCharge/energy
 A helper service running as root checks the charge every 5 seconds and controls the power controller (SMC). The menu bar app handles settings and notifications. The mode is chosen automatically:
 
 - **Normal.** At the limit, charging stops and the Mac runs on mains power. The Mac does not charge while asleep.
-- **Adapter.** For firmware that blocks direct charging control. At the limit the Mac switches to battery, and below it returns to mains power, so the battery goes through small cycles. The limit does not work during sleep, and a Mac with its lid closed and an external display may fall asleep.
+- **Built-in macOS limit.** For firmware that blocks direct charging control, on macOS 26.4 or later and for limits of 80% or more. FishCharge passes your limit to macOS: the Mac stays on mains power, and the limit also works during sleep. If the charge is above the limit, macOS first lowers it, and the Mac may run on battery meanwhile. Charging resumes when the charge drops by more than 5%.
+- **Adapter.** For such firmware with a limit below 80%, or when macOS does not accept the limit. At the limit the Mac switches to battery, and below it returns to mains power, so the battery goes through small cycles. During sleep the limit does not work, but macOS 26.4 or later stops charging at 80%. A Mac with its lid closed and an external display may fall asleep.
 
 ## Good to know
 
-- FishCharge uses undocumented SMC keys. A macOS update may change them and stop the limit from working.
+- FishCharge uses undocumented SMC keys and a private macOS interface for the built-in limit. A macOS update may change them and stop the limit from working.
+- While FishCharge uses the built-in limit, it also changes the charge limit in the macOS battery settings. When you turn the limit off or remove the app, your earlier setting comes back.
 - macOS 26.4 and later has a [built-in charge limit](https://support.apple.com/102338) from 80 to 100%. If that is enough for you, it is more reliable than third-party apps.
 - The app is not affiliated with Apple and comes with no warranty.
 

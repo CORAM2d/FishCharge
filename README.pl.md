@@ -131,11 +131,13 @@ Dane pozostają na Twoim Macu w pliku `~/Library/Application Support/FishCharge/
 Usługa z uprawnieniami root co 5 sekund sprawdza poziom baterii i steruje kontrolerem zasilania (SMC). Aplikacja na pasku menu odpowiada za ustawienia i powiadomienia. Tryb jest wybierany automatycznie:
 
 - **Zwykły.** Po osiągnięciu limitu ładowanie się zatrzymuje, a Mac działa z sieci. W czasie snu Mac się nie ładuje.
-- **Zasilacz.** Dla oprogramowania układowego, które blokuje bezpośrednie sterowanie ładowaniem. Po osiągnięciu limitu Mac przechodzi na baterię, a poniżej limitu wraca do zasilania z sieci, więc bateria wykonuje małe cykle. W czasie snu limit nie działa, a Mac z zamkniętą pokrywą i zewnętrznym monitorem może zasnąć.
+- **Wbudowany limit macOS.** Dla oprogramowania układowego, które blokuje bezpośrednie sterowanie ładowaniem, w macOS 26.4 lub nowszym i przy limicie od 80%. FishCharge przekazuje limit do macOS: Mac pozostaje na zasilaniu sieciowym, a limit działa też podczas snu. Jeśli poziom baterii jest powyżej limitu, macOS najpierw go obniża i w tym czasie Mac może korzystać z baterii. Ładowanie wznawia się, gdy poziom spadnie o więcej niż 5%.
+- **Zasilacz.** Dla takiego oprogramowania przy limicie poniżej 80% albo gdy macOS nie przyjmie limitu. Po osiągnięciu limitu Mac przechodzi na baterię, a poniżej limitu wraca do zasilania z sieci, więc bateria wykonuje małe cykle. W czasie snu limit nie działa, ale macOS 26.4 lub nowszy zatrzymuje ładowanie na 80%. Mac z zamkniętą pokrywą i zewnętrznym monitorem może zasnąć.
 
 ## Warto wiedzieć
 
-- FishCharge używa nieudokumentowanych kluczy SMC. Aktualizacja macOS może je zmienić i limit przestanie działać.
+- FishCharge używa nieudokumentowanych kluczy SMC i prywatnego interfejsu macOS do wbudowanego limitu. Aktualizacja macOS może je zmienić i limit przestanie działać.
+- Gdy FishCharge korzysta z wbudowanego limitu, zmienia też limit ładowania w ustawieniach baterii macOS. Po wyłączeniu limitu lub usunięciu aplikacji wraca wcześniejsze ustawienie.
 - macOS 26.4 i nowsze mają [wbudowany limit ładowania](https://support.apple.com/102338) od 80 do 100%. Jeśli Ci wystarcza, jest pewniejszy niż aplikacje innych firm.
 - Aplikacja nie jest powiązana z Apple i jest udostępniana bez gwarancji.
 

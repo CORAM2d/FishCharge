@@ -1,5 +1,15 @@
 # What’s new
 
+## 1.21.1
+- On Macs whose firmware no longer lets apps stop charging, the Mac now stays on mains power at the limit. Before, it switched to battery with the charger connected and charged again at about 75%.
+- For this, FishCharge uses the built-in macOS limit: macOS 26.4 or later, limits from 80 to 100%. It also works during sleep.
+- If the charge is above the limit, macOS first lowers it to the limit, and the Mac may run on battery meanwhile.
+- With a limit below 80%, such Macs still switch to battery, because macOS does not accept a lower limit. Settings explain this. During sleep, charging now stops at 80%.
+- When you turn the limit off or remove FishCharge, your earlier charge limit in the macOS settings comes back.
+- Other Macs work as before.
+- The charging service has changed, so macOS will ask for the administrator password once during this update.
+- Not yet confirmed on a real MacBook: the built-in limit with a real battery.
+
 ## 1.20.1
 - Control the Mac from Telegram through your own bot. Turn it on in settings, in the Telegram section: it is off by default.
 - Commands: computer status, Low Power Mode on and off, charge limit, one-time charge to 100%, lock, screen off and on, shutdown.
