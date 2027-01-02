@@ -10,9 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-26, run: "bash Tools/tmp/agent.sh"}
-          - {os: xcode-27, run: "bash Tools/tmp/agent.sh"}
-          - {os: macos-15-intel, run: "bash Tools/tmp/agent.sh"}
+          - {os: macos-26-intel, run: "bash Tools/tmp/uninstall.sh"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
