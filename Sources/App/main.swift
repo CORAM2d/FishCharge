@@ -8,7 +8,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var window: NSWindow?
     var setupWindow: NSWindow?
     var timer: Timer?
-    private let started = Date()
+    private let menu = NSMenu()
+    private var iconShownAt = Date()
+    private var iconPinned = false
+    private var systemIconHidden: Bool?
 
     let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -31,9 +34,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let openedByPerson = !startedAtLogin
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-
-        let menu = NSMenu()
         menu.delegate = self
         menu.addItem(infoItem)
         menu.addItem(stateItem)
@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(updateItem)
         menu.addItem(settingsItem)
         menu.addItem(quitItem)
-        statusItem.menu = menu
+        showIcon(pinned: Demo.current == nil && model.replaceSystemIcon)
         NSApp.mainMenu = shortcuts()
 
         notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
@@ -139,7 +139,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.remote.delaysQuit { NSApp.reply(toApplicationShouldTerminate: $0) } ? .terminateLater : .terminateNow
     }
 
-    func applicationWillTerminate(_ notification: Notification) { model.energy.save() }
+    func applicationWillTerminate(_ notification: Notification) {
+        model.energy.save()
+        if Demo.current == nil { SystemBatteryIcon.restore() }      // без FishCharge Mac не остаётся без значка батареи
+    }
 
     func menuWillOpen(_ menu: NSMenu) { menuIsOpen = true }
     func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
@@ -400,6 +403,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateAutomatically()
         let problem = iconProblem
         if model.iconProblem != problem { model.iconProblem = problem }
+        replaceSystemIcon()
         let s = model.strings
         energyItem.isHidden = !model.energy.showInMenu
         let period = model.energy.periodText(model.language)
@@ -433,6 +437,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
     }
 
+    /// Ставит значок в строку меню. Место macOS назначает новому значку, поэтому при смене места прежний убирается.
+    private func showIcon(pinned: Bool) {
+        statusItem = NSStatusBar.system.statusItem(pinned: pinned, replacing: statusItem)
+        statusItem.menu = menu
+        iconPinned = pinned
+        iconShownAt = Date()
+    }
+
+    /// Меняет стандартный значок батареи на свой или возвращает его. Каждое действие выполняется один раз:
+    /// если человек потом передвинет значок или включит стандартный сам, программа с ним не спорит до следующего запуска.
+    private func replaceSystemIcon() {
+        guard Demo.current == nil else { return }
+        if iconPinned != model.replaceSystemIcon { showIcon(pinned: model.replaceSystemIcon) }
+        // Если своего значка не видно, стандартный остаётся.
+        let hide = model.replaceSystemIcon && model.iconProblem == nil
+        if systemIconHidden != hide {
+            systemIconHidden = hide
+            if hide { SystemBatteryIcon.hide() } else { SystemBatteryIcon.restore() }
+        }
+    }
+
     /// Почему значка не видно. Скрытая строка меню сюда не относится.
     private var iconProblem: IconProblem? {
         guard Demo.current == nil, let icon = statusItem.button?.window else { return nil }
@@ -440,7 +465,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Такая настройка появилась в macOS 26, а на macOS 27 это поведение ещё не проверено.
         if icon.screen == nil, icon.frame.maxY <= 0 {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 else { return nil }
-            return Date().timeIntervalSince(started) > 4 ? .switchedOff : nil
+            return Date().timeIntervalSince(iconShownAt) > 4 ? .switchedOff : nil
         }
         // Значок, которому не хватило места, macOS ставит за вырез экрана или за его левый край.
         guard let screen = icon.screen ?? NSScreen.screens.first, icon.frame.midY > screen.frame.midY else { return nil }
