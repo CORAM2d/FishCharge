@@ -1,0 +1,19 @@
+name: Temporary check of the built-in charge limit
+on:
+  push:
+    branches: [app-1.21-limit-test]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-26-intel, run: "python3 -I Tools/tmp/simulate.py"}
+          - {os: macos-26, run: "bash Tools/tmp/probe.sh; bash Tools/tmp/ui.sh"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: ${{ matrix.run }}
