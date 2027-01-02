@@ -52,6 +52,7 @@ final class Model: ObservableObject {
     @Published var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @Published var showPercent = Model.flag("showPercent") { didSet { UserDefaults.standard.set(showPercent, forKey: "showPercent"); onChange?() } }
     @Published var classicIcon = Demo.current?.classic ?? UserDefaults.standard.bool(forKey: "classicIcon") { didSet { UserDefaults.standard.set(classicIcon, forKey: "classicIcon"); onChange?() } }
+    @Published var replaceSystemIcon = UserDefaults.standard.bool(forKey: "replaceSystemIcon") { didSet { UserDefaults.standard.set(replaceSystemIcon, forKey: "replaceSystemIcon"); onChange?() } }
     @Published var autostart = false        // настоящее значение приходит из readAutostart
     @Published var message: Message?
     @Published var battery: BatteryState?
