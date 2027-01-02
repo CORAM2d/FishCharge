@@ -25,6 +25,7 @@
 - **Tryb niskiego zużycia energii** można przełączać z menu ikony. Przy 50% baterii FishCharge zapyta, czy go włączyć.
 - **Uaktualnienia z GitHuba:** automatycznie przy każdym uruchomieniu i raz dziennie albo ręcznie, przyciskiem. Tryb wybiera się w ustawieniach.
 - **Zużycie energii:** ile energii zużył cały Mac dzisiaj lub w dowolnym okresie.
+- **Zastępuje ikonę baterii macOS**, jeśli chcesz: [szczegóły niżej](#replace-battery).
 - **Uruchamianie przy logowaniu.**
 - **Języki interfejsu:** angielski, polski, hiszpański, japoński i rosyjski.
 
@@ -54,6 +55,16 @@ Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub cza
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-pl.png" width="440" alt="Ustawienia FishCharge z przykładowymi danymi baterii">
 </p>
+
+<a id="replace-battery"></a>
+### Zamiast ikony baterii macOS
+
+Włącz w ustawieniach **Zastąp ikonę baterii macOS**. macOS ukryje własną ikonę baterii, a ikona FishCharge stanie tuż obok Centrum sterowania. Hasło nie jest potrzebne.
+
+- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. Jeśli ikony FishCharge nie widać, ikona macOS zostaje.
+- Ikonę nadal można przesunąć myszą z klawiszem ⌘. Przy następnym uruchomieniu wróci do Centrum sterowania.
+- Na prawo od Centrum sterowania i zegara nic nie może stać: to miejsce macOS zachowuje dla siebie. W macOS 15 między FishCharge a Centrum sterowania może też zostać ikona Spotlight.
+- Jeśli ikona macOS nie wróci, włącz ją w **Ustawienia systemowe → Pasek menu** (przed macOS 26: **Centrum sterowania**).
 
 ## Instalacja
 

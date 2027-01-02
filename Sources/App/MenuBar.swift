@@ -35,14 +35,26 @@ enum SystemBatteryIcon {
     }
 }
 
-extension NSStatusItem {
+extension NSStatusBar {
     private static let pinnedName = "FishChargeBattery"
 
-    /// Ставит значок вплотную к Пункту управления или возвращает туда, где он стоял раньше.
+    private static func positionKey(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
+
+    /// Новый значок: на обычном месте или вплотную к Пункту управления.
     /// Место macOS берёт из настроек программы по имени значка и считает от правого края экрана, 0 означает правее всех.
     /// Правее Пункта управления и часов macOS никого не пускает.
-    func pin(_ on: Bool) {
-        if on { UserDefaults.standard.set(0, forKey: "NSStatusItem Preferred Position \(Self.pinnedName)") }
-        autosaveName = on ? Self.pinnedName : nil
+    func statusItem(pinned: Bool) -> NSStatusItem {
+        if pinned { UserDefaults.standard.set(0, forKey: Self.positionKey(Self.pinnedName)) }
+        let item = statusItem(withLength: NSStatusItem.variableLength)
+        if pinned { item.autosaveName = Self.pinnedName }
+        return item
+    }
+
+    /// Вместе со значком macOS может забыть место, куда его поставил человек, поэтому оно записывается снова.
+    func removeKeepingPosition(_ item: NSStatusItem) {
+        let key = Self.positionKey(item.autosaveName)
+        let position = UserDefaults.standard.object(forKey: key)
+        removeStatusItem(item)
+        if let position { UserDefaults.standard.set(position, forKey: key) }
     }
 }
