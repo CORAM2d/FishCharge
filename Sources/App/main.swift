@@ -439,8 +439,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Ставит значок в строку меню. Место macOS назначает только новому значку, поэтому при смене места прежний убирается.
     private func showIcon(pinned: Bool) {
-        if let statusItem { NSStatusBar.system.removeKeepingPosition(statusItem) }
-        statusItem = NSStatusBar.system.statusItem(pinned: pinned)
+        statusItem = NSStatusBar.system.statusItem(pinned: pinned, replacing: statusItem)
         statusItem.menu = menu
         iconPinned = pinned
         iconShownAt = Date()
