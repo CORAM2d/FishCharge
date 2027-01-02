@@ -25,7 +25,7 @@ pkill -9 -x FishCharge; sleep 2; look "6 программа упала"
 start; press; look "7 запуск после падения, затем замена выключена"
 quit; defaults -currentHost write $CC Battery -int 3; defaults write $ID replaceSystemIcon -bool true; defaults write $ID "NSStatusItem Preferred Position FishChargeBattery" -float 400; start; look "8 было 3, запуск с заменой после перетаскивания"
 quit; look "9 было 3, программа закрыта"
-if [[ $V == 2* ]]; then python3 Tools/tmp/allow.py $ID false | tail -1; killall cfprefsd ControlCenter; sleep 4; start; sleep 6; look "10 наш значок запрещён в настройках macOS"; python3 Tools/tmp/allow.py $ID true | tail -1; killall cfprefsd ControlCenter; sleep 7; look "11 снова разрешён"; quit; fi
+if [[ $V == 2* ]]; then python3 Tools/tmp/allow.py $ID false | tail -1; killall cfprefsd ControlCenter; sleep 4; start; sleep 6; look "10 наш значок запрещён в настройках macOS"; python3 Tools/tmp/allow.py $ID true | tail -1; killall cfprefsd ControlCenter; sleep 12; look "11 снова разрешён"; quit; start; look "12 снова разрешён, новый запуск"; quit; fi
 if [[ $V == 27* ]]; then mkapp Ours; for ok in true false; do python3 Tools/tmp/allow.py local.probe.Ours $ok | tail -1; killall cfprefsd ControlCenter; sleep 4; open -n --stdout t/ours-$ok.txt t/Ours.app --args F 30 1; sleep 8; pkill -x Ours; echo "27, разрешён: $ok"; tail -1 t/ours-$ok.txt; done; fi
 defaults write $ID language ru; start; screencapture -x t/full.png; sips -s format jpeg -s formatOptions 50 -Z 1300 t/full.png --out t/full.jpg >/dev/null
 for i in "${!SHOTS[@]}"; do echo "SHOT s$i"; base64 -b 180 -i t/s$i.jpg; echo ENDSHOT; done; echo "SHOT full"; base64 -b 180 -i t/full.jpg; echo ENDSHOT
