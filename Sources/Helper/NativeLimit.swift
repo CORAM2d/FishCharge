@@ -36,19 +36,19 @@ final class PowerUIAgent: LimitAgent {
         guard dlopen("/System/Library/PrivateFrameworks/PowerUI.framework/PowerUI", RTLD_NOW) != nil,
               let type = NSClassFromString("PowerUISmartChargeClient") as? NSObject.Type else { return nil }
         for (name, encoding) in methods {
-            guard let method = class_getInstanceMethod(type, Selector((name))),
+            guard let method = class_getInstanceMethod(type, NSSelectorFromString(name)),
                   let found = method_getTypeEncoding(method), String(cString: found) == encoding else { return nil }
         }
         // init без имени у класса не предусмотрен, поэтому alloc и initWithClientName: вызываются напрямую.
-        guard let blank = (type as AnyObject).perform(Selector(("alloc")))?.takeUnretainedValue() as? NSObject else { return nil }
-        let create = Selector(("initWithClientName:"))
+        guard let blank = (type as AnyObject).perform(NSSelectorFromString("alloc"))?.takeUnretainedValue() as? NSObject else { return nil }
+        let create = NSSelectorFromString("initWithClientName:")
         let make = unsafeBitCast(blank.method(for: create)!, to: Create.self)
         guard let ready = make(blank, create, "FishCharge")?.takeUnretainedValue() as? NSObject else { return nil }
         client = ready
     }
 
     private func method<T>(_ name: String, as type: T.Type) -> (T, Selector) {
-        let selector = Selector((name))
+        let selector = NSSelectorFromString(name)
         return (unsafeBitCast(client.method(for: selector)!, to: type), selector)
     }
 
