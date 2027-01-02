@@ -37,24 +37,25 @@ enum SystemBatteryIcon {
 
 extension NSStatusBar {
     private static let pinnedName = "FishChargeBattery"
+    private static let savedPosition = "iconPosition"
 
     private static func positionKey(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
 
-    /// Новый значок: на обычном месте или вплотную к Пункту управления.
+    /// Новый значок вместо прежнего: на обычном месте или вплотную к Пункту управления.
     /// Место macOS берёт из настроек программы по имени значка и считает от правого края экрана, 0 означает правее всех.
     /// Правее Пункта управления и часов macOS никого не пускает.
-    func statusItem(pinned: Bool) -> NSStatusItem {
-        if pinned { UserDefaults.standard.set(0, forKey: Self.positionKey(Self.pinnedName)) }
+    func statusItem(pinned: Bool, replacing old: NSStatusItem?) -> NSStatusItem {
+        let defaults = UserDefaults.standard
+        if let old {
+            // Убирая значок, macOS забывает и место, куда его поставил человек, поэтому программа помнит его сама.
+            let usual = Self.positionKey("Item-0")      // имя, которое macOS даёт первому значку программы
+            if pinned { defaults.set(defaults.object(forKey: usual), forKey: Self.savedPosition) }
+            removeStatusItem(old)
+            if !pinned, let position = defaults.object(forKey: Self.savedPosition) { defaults.set(position, forKey: usual) }
+        }
+        if pinned { defaults.set(0, forKey: Self.positionKey(Self.pinnedName)) }
         let item = statusItem(withLength: NSStatusItem.variableLength)
         if pinned { item.autosaveName = Self.pinnedName }
         return item
-    }
-
-    /// Вместе со значком macOS может забыть место, куда его поставил человек, поэтому оно записывается снова.
-    func removeKeepingPosition(_ item: NSStatusItem) {
-        let key = Self.positionKey(item.autosaveName)
-        let position = UserDefaults.standard.object(forKey: key)
-        removeStatusItem(item)
-        if let position { UserDefaults.standard.set(position, forKey: key) }
     }
 }
