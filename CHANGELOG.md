@@ -1,5 +1,11 @@
 # What’s new
 
+## 1.21.1
+- FishCharge can replace the macOS battery icon. Turn on **Replace the macOS battery icon** in settings, in the General section: it is off by default.
+- macOS hides its own battery icon, and the FishCharge icon moves right next to Control Center. It returns to that place at every start.
+- When you quit FishCharge or turn the setting off, the macOS icon comes back. If the FishCharge icon is not visible, the macOS icon stays.
+- Not yet confirmed on a real MacBook: it was tested on GitHub’s Macs with macOS 15, 26 and 27 and a simulated battery.
+
 ## 1.20.1
 - Control the Mac from Telegram through your own bot. Turn it on in settings, in the Telegram section: it is off by default.
 - Commands: computer status, Low Power Mode on and off, charge limit, one-time charge to 100%, lock, screen off and on, shutdown.

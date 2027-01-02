@@ -25,6 +25,7 @@
 - **Low Power Mode** can be switched from the icon’s menu. At 50% charge, FishCharge asks whether to turn it on.
 - **Updates from GitHub:** automatically at every start and once a day, or manually, with a button. Choose the mode in settings.
 - **Energy use:** how much energy the whole Mac has used today or in any period.
+- **Replaces the macOS battery icon** if you want: see [below](#replace-battery).
 - **Launch at login.**
 - **Interface languages:** English, Polish, Spanish, Japanese and Russian.
 
@@ -54,6 +55,16 @@ The classic icon has no fish and follows macOS: white or black normally, yellow 
 <p align="center">
   <img src="https://github.com/CORAM2d/FishCharge/releases/latest/download/settings-en.png" width="440" alt="FishCharge settings with sample battery data">
 </p>
+
+<a id="replace-battery"></a>
+### Instead of the macOS battery icon
+
+Turn on **Replace the macOS battery icon** in settings. macOS hides its own battery icon, and the FishCharge icon moves right next to Control Center. No password is needed.
+
+- When you quit FishCharge or turn the setting off, the macOS icon comes back. If the FishCharge icon is not visible, the macOS icon stays.
+- You can still move the icon with ⌘ and the mouse. At the next start it returns to Control Center.
+- Nothing can stand to the right of Control Center and the clock: macOS keeps that place for itself. On macOS 15 the Spotlight icon can also stay between FishCharge and Control Center.
+- If the macOS icon does not come back, turn it on in **System Settings → Menu Bar** (**Control Center** before macOS 26).
 
 ## Installation
 
