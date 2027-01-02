@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var setupWindow: NSWindow?
     var timer: Timer?
     private let started = Date()
+    private var iconPinned = false
+    private var systemIconHidden: Bool?
 
     let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let stateItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -139,7 +141,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.remote.delaysQuit { NSApp.reply(toApplicationShouldTerminate: $0) } ? .terminateLater : .terminateNow
     }
 
-    func applicationWillTerminate(_ notification: Notification) { model.energy.save() }
+    func applicationWillTerminate(_ notification: Notification) {
+        model.energy.save()
+        if Demo.current == nil { SystemBatteryIcon.restore() }      // без FishCharge Mac не остаётся без значка батареи
+    }
 
     func menuWillOpen(_ menu: NSMenu) { menuIsOpen = true }
     func menuDidClose(_ menu: NSMenu) { menuIsOpen = false }
@@ -400,6 +405,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateAutomatically()
         let problem = iconProblem
         if model.iconProblem != problem { model.iconProblem = problem }
+        replaceSystemIcon()
         let s = model.strings
         energyItem.isHidden = !model.energy.showInMenu
         let period = model.energy.periodText(model.language)
@@ -431,6 +437,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                        adapterHold: adapterHold,
                        askAtHalf: model.askAtHalf)
         model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
+    }
+
+    /// Меняет стандартный значок батареи на свой или возвращает его. Каждое действие выполняется один раз:
+    /// если человек потом передвинет значок или включит стандартный сам, программа с ним не спорит до следующего запуска.
+    private func replaceSystemIcon() {
+        guard Demo.current == nil else { return }
+        if iconPinned != model.replaceSystemIcon {
+            iconPinned = model.replaceSystemIcon
+            statusItem.pin(iconPinned)
+        }
+        // Если своего значка не видно, стандартный остаётся.
+        let hide = model.replaceSystemIcon && model.iconProblem == nil
+        if systemIconHidden != hide {
+            systemIconHidden = hide
+            if hide { SystemBatteryIcon.hide() } else { SystemBatteryIcon.restore() }
+        }
     }
 
     /// Почему значка не видно. Скрытая строка меню сюда не относится.

@@ -56,6 +56,8 @@ struct SettingsView: View {
                        isOn: Binding(get: { model.autostart }, set: { model.setAutostart($0) }))
                 Toggle(s.showCharge, isOn: $model.showPercent)
                 Toggle(s.classicIcon, isOn: $model.classicIcon)
+                Toggle(model.language.menuBar.replace, isOn: $model.replaceSystemIcon)
+                Text(model.language.menuBar.replaceHint).font(.callout).foregroundStyle(.secondary)
                 LabeledContent(s.version, value: Updater.currentVersion)
             }
             Section(s.sectionUpdates) {
