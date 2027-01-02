@@ -432,12 +432,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard Demo.current == nil else { return }
         notifier.check(b, config: model.config, notifyLimit: model.notifyLimit,
                        notifyLow: model.notifyLow, low: model.lowLevel,
-                       adapterHold: adapterHold,
+                       adapterHold: adapterHold, nativeHold: model.nativeLimit && model.helper?.holding == true,
                        askAtHalf: model.askAtHalf)
         model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
     }
 
-    /// Ставит значок в строку меню. Место macOS назначает только новому значку, поэтому при смене места прежний убирается.
+    /// Ставит значок в строку меню. Место macOS назначает новому значку, поэтому при смене места прежний убирается.
     private func showIcon(pinned: Bool) {
         statusItem = NSStatusBar.system.statusItem(pinned: pinned, replacing: statusItem)
         statusItem.menu = menu

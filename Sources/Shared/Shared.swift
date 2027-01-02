@@ -48,10 +48,11 @@ struct Config: Codable, Equatable {
 }
 
 struct HelperStatus: Codable {
-    var mode: String        // "charge", "adapter" или "none"
+    var mode: String        // "charge", "native" (лимит macOS), "adapter" или "none"
     var holding: Bool
     var error: String?      // код ошибки, текст подбирает приложение: "denied" или "unsupported"
     var updated: Double
+    var nativeLimit: Bool?  // macOS умеет сама держать лимит от 80%
 }
 
 struct BatteryState {

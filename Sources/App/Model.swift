@@ -176,6 +176,16 @@ final class Model: ObservableObject {
         return Date().timeIntervalSince1970 - h.updated < 60
     }
 
+    /// Лимит держит сама macOS, Mac остаётся на питании от сети.
+    var nativeLimit: Bool { serviceAlive && helper?.mode == "native" && config.target < 100 }
+
+    /// Пояснение к лимиту на Mac, где прошивка не даёт программам остановить зарядку.
+    var limitHint: String? {
+        guard serviceAlive, let h = helper, config.target < 100 else { return nil }
+        if h.mode == "native" { return strings.nativeHint }
+        return h.mode == "adapter" && h.nativeLimit == true && config.limit < 80 ? strings.adapterHint : nil
+    }
+
     var helperText: String {
         let s = strings
         guard serviceAlive, let h = helper else { return s.helperSilent }
@@ -193,6 +203,7 @@ final class Model: ObservableObject {
         if h.mode == "adapter" {
             return h.holding ? s.holdingOnBattery : s.chargingToAdapter(config.limit)
         }
+        if h.mode == "native", h.holding, let battery, battery.percent > config.limit + 1 { return s.nativeLowering(config.limit) }
         return h.holding ? s.holding : s.chargingTo(config.limit)
     }
 }

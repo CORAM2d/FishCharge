@@ -29,12 +29,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         ])
     }
 
-    func check(_ b: BatteryState, config: Config, notifyLimit: Bool, notifyLow: Bool, low: Int, adapterHold: Bool, askAtHalf: Bool) {
+    func check(_ b: BatteryState, config: Config, notifyLimit: Bool, notifyLow: Bool, low: Int, adapterHold: Bool, nativeHold: Bool, askAtHalf: Bool) {
         // В режиме адаптера на лимите macOS может считать кабель отключённым.
         let plugged = b.pluggedIn || adapterHold
         let limit = config.fullActive ? 100 : config.limit
-        // Каждое уведомление приходит один раз за цикл.
-        if plugged && b.percent >= limit {
+        // Каждое уведомление приходит один раз за цикл. macOS может остановиться в паре процентов от лимита.
+        if plugged && b.percent >= limit - (nativeHold ? 2 : 0) {
             if !limitSent && notifyLimit {
                 send("limit", strings.limitReached, strings.limitReachedBody(b.percent, limit))
             }

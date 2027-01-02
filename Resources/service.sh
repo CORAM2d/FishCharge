@@ -73,6 +73,8 @@ case "${1:-}" in
     ;;
   uninstall)
     launchctl bootout "system/$LABEL" 2>/dev/null || true   # служба вернёт обычную зарядку
+    # Служба меняла встроенный лимит macOS: вернуть прежнюю настройку. Файл создают только версии, которые знают release.
+    [[ ! -f "$DIR/native-limit.json" ]] || "$HELPER" release >/dev/null 2>&1 || true
     rm -f "$PLIST" "$HELPER" /var/log/fishcharge.log
     rm -rf "$DIR" "$TARGET"
     ;;

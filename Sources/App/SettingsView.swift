@@ -33,7 +33,9 @@ struct SettingsView: View {
                 }
                 Stepper(s.resumeGap(model.config.resumeGap),
                         value: $model.config.resumeGap, in: 1...20)
+                    .disabled(model.nativeLimit)
                 Text(model.helperText).font(.callout).foregroundStyle(.secondary)
+                if let hint = model.limitHint { Text(hint).font(.callout).foregroundStyle(.secondary) }
             }
             Section(s.sectionPower) {
                 Toggle(s.lowPowerMode,
