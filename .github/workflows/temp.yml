@@ -1,0 +1,20 @@
+name: Temporary menu bar check
+on:
+  push:
+    branches: [app-1.21-menubar-test]
+permissions:
+  contents: read
+concurrency:
+  group: menubar-test
+  cancel-in-progress: true
+jobs:
+  bar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26-intel, xcode-27]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash Tools/tmp/probe.sh
