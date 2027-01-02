@@ -5,16 +5,16 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: menubar-test-2
+  group: menubar-test-3
   cancel-in-progress: true
 jobs:
   bar:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, xcode-27]
+        os: [xcode-27]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: bash Tools/tmp/probe.sh
+      - run: bash Tools/tmp/matrix.sh
