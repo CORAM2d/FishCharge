@@ -437,7 +437,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
     }
 
-    /// Ставит значок в строку меню. Место macOS назначает только новому значку, поэтому при смене места прежний убирается.
+    /// Ставит значок в строку меню. Место macOS назначает новому значку, поэтому при смене места прежний убирается.
     private func showIcon(pinned: Bool) {
         statusItem = NSStatusBar.system.statusItem(pinned: pinned, replacing: statusItem)
         statusItem.menu = menu

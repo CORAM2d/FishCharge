@@ -61,7 +61,7 @@ The classic icon has no fish and follows macOS: white or black normally, yellow 
 
 Turn on **Replace the macOS battery icon** in settings. macOS hides its own battery icon, and the FishCharge icon moves right next to Control Center. No password is needed.
 
-- When you quit FishCharge or turn the setting off, the macOS icon comes back. If the FishCharge icon is not visible, the macOS icon stays.
+- When you quit FishCharge or turn the setting off, the macOS icon comes back. On macOS 26 it also stays if the FishCharge icon is switched off in **System Settings → Menu Bar**.
 - You can still move the icon with ⌘ and the mouse. At the next start it returns to Control Center.
 - Nothing can stand to the right of Control Center and the clock: macOS keeps that place for itself. On macOS 15 the Spotlight icon can also stay between FishCharge and Control Center.
 - If the macOS icon does not come back, turn it on in **System Settings → Menu Bar** (**Control Center** before macOS 26).

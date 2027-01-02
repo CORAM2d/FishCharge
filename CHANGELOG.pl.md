@@ -3,7 +3,7 @@
 ## 1.21.2
 - FishCharge może zastąpić ikonę baterii macOS. Włącz w ustawieniach, w sekcji Ogólne, **Zastąp ikonę baterii macOS**; domyślnie opcja jest wyłączona.
 - macOS ukrywa własną ikonę baterii, a ikona FishCharge staje tuż obok Centrum sterowania. Wraca na to miejsce przy każdym uruchomieniu.
-- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. Jeśli ikony FishCharge nie widać, ikona macOS zostaje.
+- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. W macOS 26 zostaje też wtedy, gdy ikona FishCharge jest wyłączona w Ustawienia systemowe → Pasek menu.
 - Jeszcze niepotwierdzone na prawdziwym MacBooku: sprawdzono na Macach GitHuba z macOS 15, 26 i 27 i z symulowaną baterią.
 
 ## 1.21.1

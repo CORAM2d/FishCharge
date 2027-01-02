@@ -61,7 +61,7 @@ Klasyczna ikona nie ma rybki i używa kolorów macOS: zwykle jest biała lub cza
 
 Włącz w ustawieniach **Zastąp ikonę baterii macOS**. macOS ukryje własną ikonę baterii, a ikona FishCharge stanie tuż obok Centrum sterowania. Hasło nie jest potrzebne.
 
-- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. Jeśli ikony FishCharge nie widać, ikona macOS zostaje.
+- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. W macOS 26 zostaje też wtedy, gdy ikona FishCharge jest wyłączona w **Ustawienia systemowe → Pasek menu**.
 - Ikonę nadal można przesunąć myszą z klawiszem ⌘. Przy następnym uruchomieniu wróci do Centrum sterowania.
 - Na prawo od Centrum sterowania i zegara nic nie może stać: to miejsce macOS zachowuje dla siebie. W macOS 15 między FishCharge a Centrum sterowania może też zostać ikona Spotlight.
 - Jeśli ikona macOS nie wróci, włącz ją w **Ustawienia systemowe → Pasek menu** (przed macOS 26: **Centrum sterowania**).

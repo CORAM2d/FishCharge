@@ -42,7 +42,8 @@ extension NSStatusBar {
     private static func positionKey(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
 
     /// Новый значок вместо прежнего: на обычном месте или вплотную к Пункту управления.
-    /// Место macOS берёт из настроек программы по имени значка и считает от правого края экрана, 0 означает правее всех.
+    /// Место macOS берёт из настроек программы по имени значка и считает от правого края экрана, 1 означает правее всех.
+    /// 0 не подходит: macOS 27 считает, что места нет, и ставит значок левее остальных.
     /// Правее Пункта управления и часов macOS никого не пускает.
     func statusItem(pinned: Bool, replacing old: NSStatusItem?) -> NSStatusItem {
         let defaults = UserDefaults.standard
@@ -53,7 +54,7 @@ extension NSStatusBar {
             removeStatusItem(old)
             if !pinned, let position = defaults.object(forKey: Self.savedPosition) { defaults.set(position, forKey: usual) }
         }
-        if pinned { defaults.set(0, forKey: Self.positionKey(Self.pinnedName)) }
+        if pinned { defaults.set(1, forKey: Self.positionKey(Self.pinnedName)) }
         let item = statusItem(withLength: NSStatusItem.variableLength)
         if pinned { item.autosaveName = Self.pinnedName }
         return item

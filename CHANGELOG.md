@@ -3,7 +3,7 @@
 ## 1.21.2
 - FishCharge can replace the macOS battery icon. Turn on **Replace the macOS battery icon** in settings, in the General section: it is off by default.
 - macOS hides its own battery icon, and the FishCharge icon moves right next to Control Center. It returns to that place at every start.
-- When you quit FishCharge or turn the setting off, the macOS icon comes back. If the FishCharge icon is not visible, the macOS icon stays.
+- When you quit FishCharge or turn the setting off, the macOS icon comes back. On macOS 26 it also stays if the FishCharge icon is switched off in System Settings → Menu Bar.
 - Not yet confirmed on a real MacBook: it was tested on GitHub’s Macs with macOS 15, 26 and 27 and a simulated battery.
 
 ## 1.21.1
