@@ -1,0 +1,30 @@
+name: Temporary check on every Apple chip GitHub has
+on:
+  push:
+    branches: [app-1.20.1-chips-test]
+permissions:
+  contents: read
+jobs:
+  chip:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, n: 1}
+          - {os: macos-26, n: 1}
+          - {os: macos-26, n: 2}
+          - {os: xcode-27, n: 1}
+          - {os: xcode-27, n: 2}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chip
+        run: |
+          sw_vers; sysctl -n machdep.cpu.brand_string hw.model hw.ncpu; sysctl hw.optional.arm | grep -E "FEAT_(BF16|I8MM|SME|SME2|BTI|WFxT|CSSC)" || true
+      - name: Firmware simulation
+        if: always()
+        run: python3 -I Tools/tmp/simulate.py
+      - name: Release
+        if: always()
+        run: bash Tools/tmp/release.sh
