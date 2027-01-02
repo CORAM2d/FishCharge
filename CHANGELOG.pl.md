@@ -1,5 +1,11 @@
 # Co nowego
 
+## 1.21.2
+- FishCharge może zastąpić ikonę baterii macOS. Włącz w ustawieniach, w sekcji Ogólne, **Zastąp ikonę baterii macOS**; domyślnie opcja jest wyłączona.
+- macOS ukrywa własną ikonę baterii, a ikona FishCharge staje tuż obok Centrum sterowania. Wraca na to miejsce przy każdym uruchomieniu.
+- Po zamknięciu FishCharge lub wyłączeniu tej opcji ikona macOS wraca. Jeśli ikony FishCharge nie widać, ikona macOS zostaje.
+- Jeszcze niepotwierdzone na prawdziwym MacBooku: sprawdzono na Macach GitHuba z macOS 15, 26 i 27 i z symulowaną baterią.
+
 ## 1.21.1
 - Na Macach, których oprogramowanie układowe nie pozwala już aplikacjom zatrzymać ładowania, Mac po osiągnięciu limitu pozostaje teraz na zasilaniu sieciowym. Wcześniej przechodził na baterię mimo podłączonej ładowarki i zaczynał ładować ponownie przy około 75%.
 - FishCharge używa do tego wbudowanego limitu macOS: macOS 26.4 lub nowszy, limity od 80 do 100%. Działa on także podczas snu.

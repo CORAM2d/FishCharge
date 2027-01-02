@@ -8,7 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var window: NSWindow?
     var setupWindow: NSWindow?
     var timer: Timer?
-    private let started = Date()
+    private let menu = NSMenu()
+    private var iconShownAt = Date()
     private var iconPinned = false
     private var systemIconHidden: Bool?
 
@@ -33,9 +34,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let openedByPerson = !startedAtLogin
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-
-        let menu = NSMenu()
         menu.delegate = self
         menu.addItem(infoItem)
         menu.addItem(stateItem)
@@ -63,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(updateItem)
         menu.addItem(settingsItem)
         menu.addItem(quitItem)
-        statusItem.menu = menu
+        showIcon(pinned: Demo.current == nil && model.replaceSystemIcon)
         NSApp.mainMenu = shortcuts()
 
         notifier.onCopy = { [weak self] in self?.model.telegram.send($0) }
@@ -439,14 +437,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.finishFullCharge()        // после уведомления, чтобы оно не пришло второй раз про обычный лимит
     }
 
+    /// Ставит значок в строку меню. Место macOS назначает только новому значку, поэтому при смене места прежний убирается.
+    private func showIcon(pinned: Bool) {
+        if let statusItem { NSStatusBar.system.removeKeepingPosition(statusItem) }
+        statusItem = NSStatusBar.system.statusItem(pinned: pinned)
+        statusItem.menu = menu
+        iconPinned = pinned
+        iconShownAt = Date()
+    }
+
     /// Меняет стандартный значок батареи на свой или возвращает его. Каждое действие выполняется один раз:
     /// если человек потом передвинет значок или включит стандартный сам, программа с ним не спорит до следующего запуска.
     private func replaceSystemIcon() {
         guard Demo.current == nil else { return }
-        if iconPinned != model.replaceSystemIcon {
-            iconPinned = model.replaceSystemIcon
-            statusItem.pin(iconPinned)
-        }
+        if iconPinned != model.replaceSystemIcon { showIcon(pinned: model.replaceSystemIcon) }
         // Если своего значка не видно, стандартный остаётся.
         let hide = model.replaceSystemIcon && model.iconProblem == nil
         if systemIconHidden != hide {
@@ -462,7 +466,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Такая настройка появилась в macOS 26, а на macOS 27 это поведение ещё не проверено.
         if icon.screen == nil, icon.frame.maxY <= 0 {
             guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26 else { return nil }
-            return Date().timeIntervalSince(started) > 4 ? .switchedOff : nil
+            return Date().timeIntervalSince(iconShownAt) > 4 ? .switchedOff : nil
         }
         // Значок, которому не хватило места, macOS ставит за вырез экрана или за его левый край.
         guard let screen = icon.screen ?? NSScreen.screens.first, icon.frame.midY > screen.frame.midY else { return nil }

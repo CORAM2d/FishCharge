@@ -1,5 +1,11 @@
 # What’s new
 
+## 1.21.2
+- FishCharge can replace the macOS battery icon. Turn on **Replace the macOS battery icon** in settings, in the General section: it is off by default.
+- macOS hides its own battery icon, and the FishCharge icon moves right next to Control Center. It returns to that place at every start.
+- When you quit FishCharge or turn the setting off, the macOS icon comes back. If the FishCharge icon is not visible, the macOS icon stays.
+- Not yet confirmed on a real MacBook: it was tested on GitHub’s Macs with macOS 15, 26 and 27 and a simulated battery.
+
 ## 1.21.1
 - On Macs whose firmware no longer lets apps stop charging, the Mac now stays on mains power at the limit. Before, it switched to battery with the charger connected and charged again at about 75%.
 - For this, FishCharge uses the built-in macOS limit: macOS 26.4 or later, limits from 80 to 100%. It also works during sleep.
