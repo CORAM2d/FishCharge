@@ -2,6 +2,9 @@ import Foundation
 import IOKit
 import IOKit.pwr_mgt
 
+// Так службу запускает service.sh при удалении программы.
+if CommandLine.arguments.dropFirst().first == "release" { NativeLimit.releaseAndExit() }
+
 guard let smc = SMC() else {
     print("Could not open SMC")
     exit(1)
@@ -9,6 +12,7 @@ guard let smc = SMC() else {
 
 final class Controller {
     let smc: SMC
+    let native = NativeLimit()
     var config = Config()
     var holding = false
     var chargeKeysBlocked = false
@@ -24,8 +28,15 @@ final class Controller {
     }
     var adapterKey: String? { ["CHIE", "CH0I"].first { smc.size(of: $0) > 0 } }
 
+    /// Прошивка позволяет остановить зарядку напрямую.
+    var controlsCharging: Bool { hasChargeKeys && !chargeKeysBlocked }
+
+    /// Лимит держит сама macOS. Ниже 80% она его не ставит.
+    var usesNativeLimit: Bool { !controlsCharging && config.target >= 80 && native.answer != .unavailable }
+
     var mode: String {
-        if hasChargeKeys && !chargeKeysBlocked { return "charge" }
+        if controlsCharging { return "charge" }
+        if usesNativeLimit { return "native" }
         return adapterKey != nil ? "adapter" : "none"
     }
 
@@ -53,9 +64,11 @@ final class Controller {
         case "charge":
             _ = setAdapter(true)
             if !setCharging(!hold) {
-                chargeKeysBlocked = true    // прошивка не даёт писать: переходим на адаптер
-                apply(hold: hold)
+                chargeKeysBlocked = true    // прошивка не даёт писать: лимит держит macOS или адаптер
+                tick()
             }
+        case "native":
+            _ = setAdapter(true)
         case "adapter":
             if !setAdapter(!hold) { lastError = "denied" }
         default:
@@ -105,10 +118,22 @@ final class Controller {
         handleShutdownRequest()
         guard let battery = BatteryState.read() else { return }
         let limit = config.target
+        if controlsCharging {
+            native.request(.release)
+        } else if limit < 100 {
+            // Лимит ниже 80% держит адаптер, но во сне он не работает. Тогда зарядку остановит macOS на 80%.
+            native.request(.limit(max(80, limit)))
+        } else {
+            native.request(config.fullActive ? .full : .release)
+        }
         if limit >= 100 {
             holding = false
             restore()
             lastError = nil
+        } else if mode == "native" {
+            // macOS останавливает зарядку в паре процентов от лимита и возобновляет, когда он упадёт больше чем на 5%.
+            holding = battery.pluggedIn && !battery.charging && battery.percent >= limit - 5
+            apply(hold: holding)
         } else {
             if battery.percent >= limit { holding = true }
             else if battery.percent <= limit - config.resumeGap { holding = false }
@@ -119,7 +144,8 @@ final class Controller {
 
     func publish() {
         let s = HelperStatus(mode: mode, holding: holding && lastError == nil,
-                             error: lastError, updated: Date().timeIntervalSince1970)
+                             error: lastError, updated: Date().timeIntervalSince1970,
+                             nativeLimit: native.supported)
         guard let data = try? JSONEncoder().encode(s) else { return }
         try? data.write(to: URL(fileURLWithPath: Paths.status), options: .atomic)
         chmod(Paths.status, 0o644)
@@ -140,6 +166,7 @@ enum Global {
 }
 let controller = Controller(smc: smc)
 Global.controller = controller
+controller.native.onAnswer = { controller.tick() }
 
 var notifyPort: IONotificationPortRef?
 var notifier: io_object_t = 0
@@ -161,7 +188,8 @@ let powerCallback: IOServiceInterestCallback = { _, _, message, argument in
 Global.rootPort = IORegisterForSystemPower(nil, &notifyPort, powerCallback, &notifier)
 if let port = notifyPort { IONotificationPortSetDispatchQueue(port, DispatchQueue.main) }
 
-// При остановке службы возвращаем обычную зарядку.
+// При остановке службы возвращаем обычную зарядку. Встроенный лимит macOS остаётся: он действует и без службы,
+// а Mac часто останавливает её перед выключением. При удалении программы его снимает команда release.
 var signalSources: [DispatchSourceSignal] = []
 for sig in [SIGTERM, SIGINT] {
     signal(sig, SIG_IGN)
@@ -180,4 +208,5 @@ timer.schedule(deadline: .now(), repeating: .seconds(5))
 timer.setEventHandler { controller.tick() }
 timer.resume()
 
+setvbuf(stdout, nil, _IOLBF, 0)     // журнал пишется сразу
 dispatchMain()

@@ -57,6 +57,9 @@ struct Strings {
     let holding: String
     let chargingTo: (Int) -> String
     let chargingToAdapter: (Int) -> String
+    let nativeLowering: (Int) -> String
+    let nativeHint: String
+    let adapterHint: String
     let saveFailed: String
     let autostartFailed: (String) -> String
     let lowPowerFailed: String
@@ -170,6 +173,9 @@ extension Strings {
         holding: "Charging stopped at the limit",
         chargingTo: { "Charging to \($0)%" },
         chargingToAdapter: { "Charging to \($0)% (adapter mode)" },
+        nativeLowering: { "macOS is lowering the charge to \($0)%" },
+        nativeHint: "The limit is held by macOS itself: the Mac stays on mains power, and the limit also works during sleep. Charging resumes when the charge drops by more than 5%.",
+        adapterHint: "Below 80%, macOS does not let apps stop charging, so at the limit the Mac runs on battery. Choose 80% or more to stay on mains power.",
         saveFailed: "Could not save the settings. Choose Install or Repair below.",
         autostartFailed: { "Open at login: \($0)" },
         lowPowerFailed: "Could not switch Low Power Mode.",
@@ -282,6 +288,9 @@ extension Strings {
         holding: "Ładowanie zatrzymane na limicie",
         chargingTo: { "Ładowanie do \($0)%" },
         chargingToAdapter: { "Ładowanie do \($0)% (tryb zasilacza)" },
+        nativeLowering: { "macOS obniża poziom naładowania do \($0)%" },
+        nativeHint: "Limitu pilnuje sam macOS: Mac pozostaje na zasilaniu sieciowym, a limit działa też podczas uśpienia. Ładowanie wznawia się, gdy poziom spadnie o więcej niż 5%.",
+        adapterHint: "Poniżej 80% macOS nie pozwala aplikacjom zatrzymać ładowania, więc na limicie Mac korzysta z baterii. Wybierz co najmniej 80%, aby pozostać na zasilaniu sieciowym.",
         saveFailed: "Nie udało się zapisać ustawień. Wybierz poniżej „Zainstaluj lub napraw”.",
         autostartFailed: { "Otwieranie podczas logowania: \($0)" },
         lowPowerFailed: "Nie udało się przełączyć trybu niskiego zużycia energii.",
@@ -394,6 +403,9 @@ extension Strings {
         holding: "Carga detenida en el límite",
         chargingTo: { "Cargando hasta el \($0) %" },
         chargingToAdapter: { "Cargando hasta el \($0) % (modo adaptador)" },
+        nativeLowering: { "macOS está bajando la carga al \($0) %" },
+        nativeHint: "El propio macOS mantiene el límite: el Mac sigue usando la corriente y el límite también funciona en reposo. La carga se reanuda cuando baja más de un 5 %.",
+        adapterHint: "Por debajo del 80 %, macOS no permite que las apps detengan la carga, así que al llegar al límite el Mac usa la batería. Elige 80 % o más para seguir con la corriente.",
         saveFailed: "No se pudieron guardar los ajustes. Elige «Instalar o reparar» más abajo.",
         autostartFailed: { "Abrir al iniciar sesión: \($0)" },
         lowPowerFailed: "No se pudo cambiar el modo de bajo consumo.",
@@ -506,6 +518,9 @@ extension Strings {
         holding: "上限で充電を停止しました",
         chargingTo: { "\($0)%まで充電します" },
         chargingToAdapter: { "\($0)%まで充電します（アダプタモード）" },
+        nativeLowering: { "macOSが充電残量を\($0)%まで下げています" },
+        nativeHint: "上限はmacOSが管理します。Macは電源アダプタで動作し続け、スリープ中も上限が有効です。残量が5%より多く下がると充電を再開します。",
+        adapterHint: "80%未満ではmacOSがアプリによる充電停止を許可しないため、上限に達するとMacはバッテリーで動作します。電源アダプタのまま使うには80%以上を選んでください。",
         saveFailed: "設定を保存できませんでした。下の「インストールまたは修復」を選んでください。",
         autostartFailed: { "ログイン時に開く：\($0)" },
         lowPowerFailed: "低電力モードを切り替えられませんでした。",
@@ -618,6 +633,9 @@ extension Strings {
         holding: "Зарядка остановлена на лимите",
         chargingTo: { "Заряжаю до \($0)%" },
         chargingToAdapter: { "Заряжаю до \($0)% (режим адаптера)" },
+        nativeLowering: { "macOS снижает заряд до \($0)%" },
+        nativeHint: "Лимит держит сама macOS: Mac остаётся на питании от сети, лимит действует и во сне. Зарядка возобновится, когда заряд упадёт больше чем на 5%.",
+        adapterHint: "Ниже 80% macOS не даёт программам остановить зарядку, поэтому на лимите Mac работает от батареи. Чтобы он оставался на питании от сети, выберите 80% или больше.",
         saveFailed: "Не удалось сохранить настройки. Нажмите ниже «Установить или восстановить».",
         autostartFailed: { "Автозапуск: \($0)" },
         lowPowerFailed: "Не удалось переключить энергосбережение.",

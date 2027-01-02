@@ -73,6 +73,7 @@ case "${1:-}" in
     ;;
   uninstall)
     launchctl bootout "system/$LABEL" 2>/dev/null || true   # служба вернёт обычную зарядку
+    [[ ! -x "$HELPER" ]] || "$HELPER" release >/dev/null 2>&1 || true   # прежний лимит в настройках macOS
     rm -f "$PLIST" "$HELPER" /var/log/fishcharge.log
     rm -rf "$DIR" "$TARGET"
     ;;
